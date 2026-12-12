@@ -6,15 +6,10 @@
 #ifndef KERNEL_SERVICE_H
 #define KERNEL_SERVICE_H
 
+#include <eclib/service_ids.h>
 #include <stdint.h>
 
-typedef service_id;
-
-#define SERVICE_VGA_DISPLAY 1
-#define SERVICE_KEYBOARD_INPUT 2
-#define SERVICE_FILE_SYSTEM 3
-#define SERVICE_NETWORK 4
-#define SERVICE_MEMORY_MANAGER 5
+typedef uint32_t service_id;
 
 typedef struct {
 	service_id id;

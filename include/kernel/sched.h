@@ -16,6 +16,7 @@
 #ifndef KERNEL_SCHED_H
 #define KERNEL_SCHED_H
 
+#include <eclib/io_caps.h>
 #include <kernel/ipc.h>
 #include <stdint.h>
 /* The fuck macros must add because the fuck thread always blocked */
@@ -39,6 +40,7 @@ typedef struct thread {
 	uintptr_t user_entry;
 	uint8_t syscall_active;
 	uint32_t priority;
+	uint32_t io_capabilities;
 	uint8_t block_reason;
 	int32_t last_error;
 	union {
@@ -54,7 +56,8 @@ typedef struct thread {
 
 void sched_init(void);
 int sched_create_thread(void (*entry_point)(void));
-int sched_create_user_thread(uintptr_t entry_point, uintptr_t user_rsp);
+int sched_create_user_thread(uintptr_t entry_point, uintptr_t user_rsp,
+							 uint32_t io_capabilities);
 void sched_kill_current(void);
 void sched_wake_blocked_senders(void);
 void sched_yield(void);

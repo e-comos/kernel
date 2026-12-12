@@ -32,6 +32,7 @@ void irq_handler_asm_shim(uint64_t vec);
 void isr_handler(uint64_t int_no, uint64_t err_code);
 void gdt_init(void);
 void tss_set_kernel_stack(uint64_t rsp0);
+void tss_set_io_capabilities(uint32_t capabilities);
 
 extern void isr0(void);
 extern void isr1(void);

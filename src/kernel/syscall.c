@@ -17,6 +17,7 @@
 */
 
 #include <kernel/debug.h>
+#include <eclib/io_caps.h>
 #include <kernel/ipc.h>
 #include <kernel/mm.h>
 #include <kernel/percpu.h>
@@ -44,7 +45,7 @@ static volatile uint32_t irq_occurred[MAX_IRQS];
 static volatile uint32_t irq_occurrence_count[MAX_IRQS];
 
 #define USER_ADDRESS_START 0x400000ULL
-#define USER_ADDRESS_END   0x900000ULL
+#define USER_ADDRESS_END   0xC00000ULL
 
 static int user_range_valid(uintptr_t address, size_t size) {
 	if (size == 0)
@@ -244,9 +245,11 @@ long syscall_handler(uint32_t num, uint32_t arg1, uint32_t arg2,
 		}
 	case SYS_THREAD_CREATE:
 		if (!user_range_valid(arg1, 1) || arg2 <= USER_ADDRESS_START ||
-			arg2 > USER_ADDRESS_END || (arg2 & 0xFULL))
+			arg2 > USER_ADDRESS_END || (arg2 & 0xFULL) ||
+			(arg3 & ~ECOMOS_IO_CAP_MASK) != 0 ||
+			(arg3 != 0 && sched_get_current_pid() != 1))
 			return -1;
-		return sched_create_user_thread(arg1, arg2);
+		return sched_create_user_thread(arg1, arg2, arg3);
 	case SYS_MM_ALLOC_PAGES:
 		return (long)(uintptr_t)mm_alloc_pages(arg1);
 	case SYS_MM_FREE_PAGES:

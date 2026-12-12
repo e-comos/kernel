@@ -17,8 +17,12 @@
 
 extern uint64_t driver_phys_addr;
 extern uint64_t kbd_phys_addr;
+extern uint64_t ata_phys_addr;
+extern uint64_t fs_phys_addr;
 extern uint64_t driver_size;
 extern uint64_t kbd_size;
+extern uint64_t ata_size;
+extern uint64_t fs_size;
 
 extern uint8_t _binary_payload_init_bin_start[];
 extern uint8_t _binary_payload_init_bin_end[];
@@ -147,49 +151,52 @@ int load_init_service_to_user_mode(void) {
 		print_str(" bytes -> 0x500000\n", 0x0F);
 	}
 
-	/* 4. Map user stack (one page at 0x6FF000) */
-	{
-		uint64_t stack_va = 0x6FF000ULL;
-		uintptr_t stack_pa = (uintptr_t)mm_alloc_page();
-		if (!stack_pa)
-			kernel_panic("OOM: stack page");
-		if (mm_map_page(stack_va, (uint32_t)stack_pa, MM_FLAG_USER_RW) != 0) {
-			kernel_panic("Failed to map user stack");
-		}
-		print_str("	 Stack mapped at 0x", 0x0F);
-		print_hex(stack_va, 0x0F);
-		print_str(" -> 0x", 0x0F);
-		print_hex(stack_pa, 0x0F);
-		print_str("\n", 0x0F);
+	/* 4. Give init and EBTS independent writable stacks. */
+	for (uint64_t stack_va = ECOMOS_INIT_STACK_BASE;
+		 stack_va < ECOMOS_INIT_STACK_TOP; stack_va += PAGE_SIZE) {
+		void* stack_pa = mm_alloc_page();
+		if (!stack_pa ||
+			mm_map_page(stack_va, (uintptr_t)stack_pa, MM_FLAG_USER_RW) != 0)
+			kernel_panic("Failed to map init stack");
+	}
+	for (uint64_t stack_va = ECOMOS_EBTS_STACK_BASE;
+		 stack_va < ECOMOS_EBTS_STACK_TOP; stack_va += PAGE_SIZE) {
+		void* stack_pa = mm_alloc_page();
+		if (!stack_pa ||
+			mm_map_page(stack_va, (uintptr_t)stack_pa, MM_FLAG_USER_RW) != 0)
+			kernel_panic("Failed to map EBTS stack");
 	}
 
-	/* 5. Write boot_info_t to 0x600000 (fixed offsets) */
-	uint64_t* boot = (uint64_t*)BOOT_INFO_ADDR;
-	boot[0] = (ebts_size > 0) ? EBTS_LOAD_ADDR : 0; // ebts_src
-	boot[1] = ebts_size;							// ebts_size
-	boot[2] = driver_phys_addr;						// driver_src  (added)
-	boot[3] = driver_size;							// driver_size (added)
-	boot[4] = kbd_phys_addr;						// kbd_src
-	boot[5] = kbd_size;								// kbd_size
-	boot[6] = 0;									// flags
-	boot[7] = 0;									// _pad
+	/* 5. Publish all boot modules through the shared init ABI. */
+	ecomos_boot_info_t* boot = (ecomos_boot_info_t*)BOOT_INFO_ADDR;
+	boot->ebts_src = (ebts_size > 0) ? EBTS_LOAD_ADDR : 0;
+	boot->ebts_size = ebts_size;
+	boot->vga_src = driver_phys_addr;
+	boot->vga_size = driver_size;
+	boot->kbd_src = kbd_phys_addr;
+	boot->kbd_size = kbd_size;
+	boot->ata_src = ata_phys_addr;
+	boot->ata_size = ata_size;
+	boot->fs_src = fs_phys_addr;
+	boot->fs_size = fs_size;
+	boot->flags = 0;
+	boot->reserved = 0;
 
 	print_str("	 boot_info written: ebts_src=0x", 0x0F);
-	print_hex(boot[0], 0x0F);
-	print_str(" ebts_size=0x", 0x0F);
-	print_hex(boot[1], 0x0F);
-	print_str(" driver_src=0x", 0x0F);
-	print_hex(boot[2], 0x0F);
-	print_str(" driver_size=0x", 0x0F);
-	print_hex(boot[3], 0x0F);
+	print_hex(boot->ebts_src, 0x0F);
+	print_str(" vga_src=0x", 0x0F);
+	print_hex(boot->vga_src, 0x0F);
+	print_str(" ata_src=0x", 0x0F);
+	print_hex(boot->ata_src, 0x0F);
+	print_str(" fs_src=0x", 0x0F);
+	print_hex(boot->fs_src, 0x0F);
 	print_str("\n", 0x0F);
 
 	/* 6. Switch to user mode (init-service at 0x400000) */
 	print_str("Entering user mode (this is the last kernel message)...\n",
 			  0x0F);
 	__asm__ volatile("cli");
-	/* 0x700000 is the exclusive top of the mapped 0x6FF000 stack page. */
-	switch_to_user_mode(INIT_LOAD_ADDR, 0x700000ULL);
+	switch_to_user_mode(INIT_LOAD_ADDR, INIT_STACK_TOP);
 
 	return -1;
 }

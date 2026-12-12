@@ -16,6 +16,7 @@
 */
 
 #include "../internal/gdt.h" /* Use the user's unmodified header */
+#include <eclib/io_caps.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -79,6 +80,34 @@ static Tss64 tss;
 static uint8_t kernel_stack[65536] __attribute__((aligned(16)));
 static uint8_t interrupt_stack[32768] __attribute__((aligned(16)));
 
+static void tss_allow_port(uint16_t port) {
+	uint32_t byte = port / 8u;
+	uint32_t bit = port % 8u;
+
+	if (byte < sizeof(tss.iomap) - 1u)
+		tss.iomap[byte] &= (uint8_t)~(1u << bit);
+}
+
+void tss_set_io_capabilities(uint32_t capabilities) {
+	for (uint32_t i = 0; i < sizeof(tss.iomap) - 1u; i++)
+		tss.iomap[i] = 0xFFu;
+
+	if (capabilities & ECOMOS_IO_CAP_KEYBOARD) {
+		tss_allow_port(0x60u);
+		tss_allow_port(0x64u);
+	}
+	if (capabilities & ECOMOS_IO_CAP_VGA) {
+		tss_allow_port(0x3D4u);
+		tss_allow_port(0x3D5u);
+	}
+	if (capabilities & ECOMOS_IO_CAP_ATA) {
+		for (uint16_t port = 0x1F0u; port <= 0x1F7u; port++)
+			tss_allow_port(port);
+		tss_allow_port(0x3F6u);
+	}
+	tss.iomap[sizeof(tss.iomap) - 1u] = 0xFFu;
+}
+
 /* ------------------------------------------------------------------ */
 /* Public Set Gate Function (conforms to gdt.h)						  */
 /* ------------------------------------------------------------------ */
@@ -133,24 +162,7 @@ void gdt_init(void) {
 	tss.rsp0 = (uint64_t)(uintptr_t)(kernel_stack + sizeof(kernel_stack));
 	tss.ist[0] =
 		(uint64_t)(uintptr_t)(interrupt_stack + sizeof(interrupt_stack));
-	/* I/O port capabilities.  Everything is denied by default; only the
-	 * PS/2 controller and VGA CRTC ports are handed to user space so the
-	 * drivers under driver/ can talk to the hardware from ring 3 while the
-	 * rest of the kernel keeps IOPL=0 and no port access.
-	 *
-	 * This is a capability grant, not keyboard policy: the kernel knows
-	 * nothing about scancodes.
-	 */
-	for (uint32_t i = 0; i < sizeof(tss.iomap); i++)
-		tss.iomap[i] = 0xFFu;
-
-	tss.iomap[0x60u / 8u] &= (uint8_t)~(1u << (0x60u % 8u)); /* kbd data   */
-	tss.iomap[0x64u / 8u] &= (uint8_t)~(1u << (0x64u % 8u)); /* kbd status */
-	/* VGA CRTC index/data: the display driver moves the hardware cursor. */
-	tss.iomap[0x3D4u / 8u] &= (uint8_t)~(1u << (0x3D4u % 8u));
-	tss.iomap[0x3D5u / 8u] &= (uint8_t)~(1u << (0x3D5u % 8u));
-	tss.iomap[sizeof(tss.iomap) - 1] = 0xFFu;				 /* terminator */
-
+	tss_set_io_capabilities(0u);
 	tss.iomap_base = (uint16_t)offsetof(Tss64, iomap);
 
 	/* Load the GDTR base pointing to our clean, static global array */

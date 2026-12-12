@@ -33,22 +33,29 @@ uint64_t driver_size = 0;
  * keyboard can be built and replaced independently of the display driver. */
 uint64_t kbd_phys_addr = 0;
 uint64_t kbd_size = 0;
+uint64_t ata_phys_addr = 0;
+uint64_t ata_size = 0;
+uint64_t fs_phys_addr = 0;
+uint64_t fs_size = 0;
 
 /* Does the module's command line name this role?  GRUB passes the word after
  * the path verbatim, e.g. "module2 /boot/kbd.bin kbd" -> "kbd". */
 static int mod_is(const struct multiboot_tag_module* mod, const char* name) {
 	const char* p = mod->cmdline;
+	uint32_t remaining = mod->size - sizeof(*mod);
 
-	/* Skip leading blanks. */
-	while (*p == ' ' || *p == '	')
+	while (remaining && (*p == ' ' || *p == '\t')) {
 		p++;
+		remaining--;
+	}
 
-	while (*name && *p == *name) {
+	while (*name && remaining && *p == *name) {
 		p++;
 		name++;
+		remaining--;
 	}
-	/* Must match the whole word. */
-	return *name == '\0' && (*p == '\0' || *p == ' ' || *p == '\t');
+	return *name == '\0' && remaining &&
+		(*p == '\0' || *p == ' ' || *p == '\t');
 }
 
 /*
@@ -88,36 +95,58 @@ int load_driver_from_multiboot(void* mb_info_addr) {
 
 	print_str("Scanning Multiboot2 modules for driver...\n", 0x0F);
 
-	while (tag < end && tag->type != 0) {
-		if (tag->size == 0) {
+	while ((uint8_t*)tag + sizeof(*tag) <= (uint8_t*)end &&
+		   tag->type != 0) {
+		if (tag->size < sizeof(*tag) ||
+			(uint8_t*)tag + tag->size > (uint8_t*)end) {
 			print_str("Error: Encountered Multiboot tag with zero size\n",
 					  0x0F);
 			return -1;
 		}
 
 		/* Tag type 3 = Module */
-		if (tag->type == 3) {
+		if (tag->type == 3 &&
+			tag->size >= sizeof(struct multiboot_tag_module) + 1) {
 			struct multiboot_tag_module* mod =
 				(struct multiboot_tag_module*)tag;
 			uint32_t pstart = mod->mod_start;
 			uint32_t pend = mod->mod_end;
-			uint32_t size = pend - pstart;
+			uint32_t size = pend >= pstart ? pend - pstart : 0;
+			int named = 0;
 
 			if (size != 0 && size <= 0x100000) {
 				if (mod_is(mod, "kbd")) {
 					kbd_phys_addr = (uint64_t)pstart;
 					kbd_size = (uint64_t)size;
+					named = 1;
 				} else if (mod_is(mod, "vga")) {
 					driver_phys_addr = (uint64_t)pstart;
 					driver_size = (uint64_t)size;
-				} else if (driver_phys_addr == 0) {
-					/* No command line: first module is the display
-					 * driver, as before. */
-					driver_phys_addr = (uint64_t)pstart;
-					driver_size = (uint64_t)size;
-				} else if (kbd_phys_addr == 0) {
-					kbd_phys_addr = (uint64_t)pstart;
-					kbd_size = (uint64_t)size;
+					named = 1;
+				} else if (mod_is(mod, "ata")) {
+					ata_phys_addr = (uint64_t)pstart;
+					ata_size = (uint64_t)size;
+					named = 1;
+				} else if (mod_is(mod, "fs")) {
+					fs_phys_addr = (uint64_t)pstart;
+					fs_size = (uint64_t)size;
+					named = 1;
+				}
+
+				if (!named) {
+					if (driver_phys_addr == 0) {
+						driver_phys_addr = pstart;
+						driver_size = size;
+					} else if (kbd_phys_addr == 0) {
+						kbd_phys_addr = pstart;
+						kbd_size = size;
+					} else if (ata_phys_addr == 0) {
+						ata_phys_addr = pstart;
+						ata_size = size;
+					} else if (fs_phys_addr == 0) {
+						fs_phys_addr = pstart;
+						fs_size = size;
+					}
 				}
 			}
 		}
@@ -130,6 +159,10 @@ int load_driver_from_multiboot(void* mb_info_addr) {
 	print_hex((uint32_t)driver_size, 0x0F);
 	print_str(" bytes, kbd=", 0x0F);
 	print_hex((uint32_t)kbd_size, 0x0F);
+	print_str(" bytes, ata=", 0x0F);
+	print_hex((uint32_t)ata_size, 0x0F);
+	print_str(" bytes, fs=", 0x0F);
+	print_hex((uint32_t)fs_size, 0x0F);
 	print_str(" bytes\n", 0x0F);
 
 	if (driver_phys_addr == 0) {

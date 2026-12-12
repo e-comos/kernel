@@ -16,6 +16,7 @@
  * along this program.	If not, see <https://www.gnu.org/licenses />.
  */
 #include <kernel/internal/types.h>
+#include <kernel/arch/interrupts.h>
 #include <kernel/mm.h>
 #include <kernel/debug.h>
 #include <kernel/percpu.h>
@@ -42,7 +43,8 @@ static void user_thread_start(void) {
 }
 
 static int create_thread_context(void (*entry_point)(void), uint32_t stack_pages,
-								 uintptr_t user_entry, uintptr_t user_rsp) {
+								 uintptr_t user_entry, uintptr_t user_rsp,
+								 uint32_t io_capabilities) {
 	for (int i = 0; i < MAX_THREADS; i++) {
 		if (threads[i].state != THREAD_TERMINATED)
 			continue;
@@ -70,6 +72,7 @@ static int create_thread_context(void (*entry_point)(void), uint32_t stack_pages
 		thread->stack_ptr = new_sp;
 		thread->id = next_thread_id++;
 		thread->priority = 1;
+		thread->io_capabilities = io_capabilities;
 		thread->gs_base = 0;
 		thread->user_entry = user_entry;
 		thread->user_rsp = user_rsp;
@@ -130,13 +133,17 @@ void sched_init(void) {
 int sched_create_thread(void (*entry_point)(void)) {
 	if (!entry_point)
 		return -1;
-	return create_thread_context(entry_point, 1, 0, 0);
+	return create_thread_context(entry_point, 1, 0, 0, 0);
 }
 
-int sched_create_user_thread(uintptr_t entry_point, uintptr_t user_rsp) {
+int sched_create_user_thread(uintptr_t entry_point, uintptr_t user_rsp,
+							 uint32_t io_capabilities) {
 	if (!entry_point || !user_rsp || (user_rsp & 0xFULL))
 		return -1;
-	return create_thread_context(user_thread_start, 2, entry_point, user_rsp);
+	if (io_capabilities & ~ECOMOS_IO_CAP_MASK)
+		return -1;
+	return create_thread_context(user_thread_start, 2, entry_point, user_rsp,
+								 io_capabilities);
 }
 
 /* ------------------------------------------------------------------ */
@@ -224,6 +231,8 @@ void sched_schedule(void) {
 	percpu->kernel_rsp = next_thread->syscall_stack_top;
 	percpu->user_rsp = next_thread->user_rsp;
 	percpu->syscall_active = next_thread->syscall_active;
+	tss_set_kernel_stack(next_thread->syscall_stack_top);
+	tss_set_io_capabilities(next_thread->io_capabilities);
 
 	cpu_switch_to(&previous_thread->stack_ptr, next_thread->stack_ptr);
 }

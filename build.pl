@@ -40,6 +40,7 @@ my $config = {
         nasm    => 'nasm',             # Netwide Assembler
         objcopy => 'objcopy',          # Object file utility
         qemu    => 'qemu-system-x86_64', # x86_64 emulator
+        grub_mkrescue => 'grub-mkrescue',
     },
     
     # Cross-compilation toolchain for bare-metal kernel development
@@ -68,6 +69,7 @@ my $config = {
         '-g',                          # To debug
         '-mno-red-zone',               # Disable red zone for interrupt handlers
         '-Iinclude',                   # Include search directory
+        '-I../ECLib/include',          # Shared SLFD service and I/O capability IDs
     ],
     
     # Assembler flags for 64-bit assembly code
@@ -686,7 +688,8 @@ sub build_iso {
         or die "Cannot copy $kernel_elf to iso/boot/kernel.elf: $!\n";
 
     my $iso_file = 'ecomos.iso';
-    my $cmd = "grub2-mkrescue -o $iso_file iso";
+    my $grub_mkrescue = find_tool('grub_mkrescue', 0);
+    my $cmd = "$grub_mkrescue -o $iso_file iso";
     my $result = execute_command($cmd, "Creating GRUB2 ISO");
 
     print_table_header();

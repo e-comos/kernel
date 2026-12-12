@@ -10,6 +10,7 @@
 #define KERNEL_BOOT_H
 
 #include <kernel/internal/types.h>
+#include <eclib/boot_info.h>
 #include <stdint.h>
 /* UEFI memory types (UEFI spec 2.x Table 7-6) */
 #define EFI_RESERVED_MEMORY_TYPE 0
@@ -83,20 +84,9 @@ typedef struct {
 extern uint8_t _kernel_start[];
 extern uint8_t _kernel_end[];
 
-typedef struct {
-	uint64_t ebts_src;
-	uint64_t ebts_size;
-	uint64_t driver_src;
-	uint64_t driver_size;
-	uint64_t kbd_src; /* PS/2 keyboard driver module (cmdline "kbd") */
-	uint64_t kbd_size;
-	uint32_t flags;
-	uint32_t _pad;
-} boot_info_t;
-
-#define BOOT_INFO_ADDR 0x600000ULL
+#define BOOT_INFO_ADDR ECOMOS_BOOT_INFO_ADDR
 #define INIT_LOAD_ADDR 0x400000ULL
 #define EBTS_LOAD_ADDR 0x500000ULL
-#define INIT_STACK_TOP 0x7FFFF0ULL
+#define INIT_STACK_TOP ECOMOS_INIT_STACK_TOP
 
 #endif

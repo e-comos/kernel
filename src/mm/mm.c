@@ -598,7 +598,7 @@ int mm_map_page(uint64_t vaddr, uint64_t paddr, uint64_t flags) {
 		print_str("MM: paddr not aligned\n", 0x0C);
 		return -1;
 	}
-	if (!((vaddr >= 0x400000 && vaddr < 0x900000) ||
+	if (!((vaddr >= 0x400000 && vaddr < 0xC00000) ||
 				(vaddr >= KERNEL_BASE && vaddr <= KERNEL_BASE + KERNEL_SIZE))) {
 		print_str("MM: vaddr out of range\n", 0x0C);
 		return -1;
@@ -1223,7 +1223,7 @@ int handle_page_fault(uint64_t fault_addr, uint64_t error_code) {
 	/* Valid user window: 0x400000..0x900000, matching user_range_valid() and
 	 * mm_map_page().  The keyboard driver lives at 0x800000 with its stack at
 	 * 0x8FE000, so the old 0x800000 upper bound must not be used here. */
-	if (fault_addr >= 0x400000 && fault_addr < 0x900000) {
+	if (fault_addr >= 0x400000 && fault_addr < 0xC00000) {
 
 		if (pf_present) {
 			/* The page-table entry exists but the access was refused.
