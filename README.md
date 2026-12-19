@@ -24,7 +24,7 @@ If we encounter this situation, we will mark your issue report as "WONTFIX," mea
 There are some comments in codes, some documents or others using English only , or other language only.<br>
 We need some people to translate them, if you're going to translate, please `git clone` our repo first, and send a patch to our mailing list <e-comos-kernel@groups.io>.
 ### Code
-The code is most important, if you can, please join up us to develop E-comOS, we're using **1TBS, 4-bits tab and snake_case** **only**.
+The code is most important, if you can, please join us to develop E-comOS, we're using **1TBS, 4-bits tab and snake_case** **only**.
 We'll **reject** use the **Allman, GNU style** and **spaces, camlCase** code in our code.<br>
 E-comOS unsupport the pull request via GitHub, please use the mailing list.
 #### Vibe Code
