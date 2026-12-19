@@ -1,5 +1,5 @@
 # E-comOS Kernel - A Microkernel of E-comOS Operating System Project
-
+![AGPLv3](https://camo.githubusercontent.com/2d047ed5d02ac21e836576dc61794725636d0932c426a6fbab571b18e7c65839/68747470733a2f2f7777772e676e752e6f72672f67726170686963732f6167706c76332d3135357835312e706e67) [![CodeQL](https://github.com/e-comos/kernel/actions/workflows/codeql.yml/badge.svg)](https://github.com/e-comos/kernel/actions/workflows/codeql.yml)<br>
 This is the **core kernel** of E-comOS, it's a **microkernel**<br>
 
 ## License
