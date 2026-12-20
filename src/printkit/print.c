@@ -1,26 +1,26 @@
 /*
-    E-comOS Kernel - Print Utility
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - Print Utility
+	Copyright (C) 2025,2026	 Saladin5101
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published
-    by the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU Affero General Public License as published
+	by the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Affero General Public License for more details.
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU Affero General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 /*
- * print.c - E-comOS Kernel Print Utility (Extended with paging and keyboard)
- *
- * Copyright (C) 2025,2026	Saladin5101
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
+	* print.c - E-comOS Kernel Print Utility (Extended with paging and keyboard)
+	*
+	* Copyright (C) 2025,2026	Saladin5101
+	* SPDX-License-Identifier: AGPL-3.0-or-later
+	*/
 
 #include "kernel/printkit/print.h"
 
@@ -30,9 +30,9 @@ static int cursor_x = 0;
 static int cursor_y = 0;
 
 /* ---------------------------------------------------------------------------
- * Inline I/O helpers (PS/2 keyboard polling)
- * ---------------------------------------------------------------------------
- */
+	* Inline I/O helpers (PS/2 keyboard polling)
+	* ---------------------------------------------------------------------------
+	*/
 static inline uint8_t inb(uint16_t port) {
 	uint8_t ret;
 	__asm__ volatile("inb %1, %0" : "=a"(ret) : "Nd"(port));
@@ -40,9 +40,9 @@ static inline uint8_t inb(uint16_t port) {
 }
 
 /* ---------------------------------------------------------------------------
- * Basic VGA functions (unchanged)
- * ---------------------------------------------------------------------------
- */
+	* Basic VGA functions (unchanged)
+	* ---------------------------------------------------------------------------
+	*/
 void clear_screen(uint8_t color) {
 	(void)color;
 	for (int i = 0; i < 80 * 25; i++)
@@ -102,9 +102,9 @@ void print_hex(uint32_t num, uint8_t color) {
 }
 
 /* ---------------------------------------------------------------------------
- * Extended 64-bit printing
- * ---------------------------------------------------------------------------
- */
+	* Extended 64-bit printing
+	* ---------------------------------------------------------------------------
+	*/
 void print_hex64(uint64_t value, uint8_t color) {
 	const char* digits = "0123456789ABCDEF";
 	print_str("0x", color);
@@ -128,9 +128,9 @@ void print_num64(uint64_t value, uint8_t color) {
 }
 
 /* ---------------------------------------------------------------------------
- * Paging support
- * ---------------------------------------------------------------------------
- */
+	* Paging support
+	* ---------------------------------------------------------------------------
+	*/
 #define LINES_PER_PAGE 24
 static int paging_line_count = 0;
 

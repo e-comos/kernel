@@ -1,18 +1,18 @@
 /*
-    E-comOS Kernel - Global Descriptor Table + TSS (64-bit)
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - Global Descriptor Table + TSS (64-bit)
+	Copyright (C) 2025,2026	 Saladin5101
 
-    GDT layout:
-      0x00	null
-      0x08	kernel code	 (ring 0, 64-bit)
-      0x10	kernel data	 (ring 0)
-      0x18	user   code	 (ring 3, 64-bit)	selector 0x23 (|3)
-      0x20	user   data	 (ring 3)			 selector 0x1B (|3)
-      0x28	TSS low	 (16 bytes, two GDT slots)
-      0x30	TSS high
+	GDT layout:
+		0x00	null
+		0x08	kernel code	 (ring 0, 64-bit)
+		0x10	kernel data	 (ring 0)
+		0x18	user   code	 (ring 3, 64-bit)	selector 0x23 (|3)
+		0x20	user   data	 (ring 3)			 selector 0x1B (|3)
+		0x28	TSS low	 (16 bytes, two GDT slots)
+		0x30	TSS high
 
-    64-bit TSS (Intel SDM Vol.3 §7.7):
-      rsp0 at offset +4 (used on ring-3 → ring-0 transition)
+	64-bit TSS (Intel SDM Vol.3 §7.7):
+		rsp0 at offset +4 (used on ring-3 → ring-0 transition)
 */
 
 #include "../internal/gdt.h" /* Use the user's unmodified header */
@@ -70,9 +70,9 @@ typedef struct {
 /* Static storage													  */
 /* ------------------------------------------------------------------ */
 /* 7 entries total:
- * - Indices 0-4: Standard code and data segments
- * - Indices 5-6: Map directly to the 16-byte TSS descriptor
- */
+	* - Indices 0-4: Standard code and data segments
+	* - Indices 5-6: Map directly to the 16-byte TSS descriptor
+	*/
 static struct gdt_entry gdt[7] __attribute__((aligned(8)));
 static gdt_ptr64 gdtp;
 static Tss64 tss;

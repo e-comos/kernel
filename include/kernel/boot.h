@@ -1,9 +1,9 @@
 /*
-    E-comOS Kernel - Boot Parameters
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - Boot Parameters
+	Copyright (C) 2025,2026	 Saladin5101
 
-    Precondition:  filled by the UEFI bootloader before jumping to _start.
-    Postcondition: read-only after kernel_main receives it.
+	Precondition:  filled by the UEFI bootloader before jumping to _start.
+	Postcondition: read-only after kernel_main receives it.
 */
 
 #ifndef KERNEL_BOOT_H
@@ -29,10 +29,10 @@
 #define EFI_PAL_CODE 13
 
 /*
- * EFI_MEMORY_DESCRIPTOR — layout matches UEFI spec.
- * desc_size from get_memory_map() may be larger than sizeof this struct;
- * always use boot_params->memory_descriptor_size to stride the array.
- */
+	* EFI_MEMORY_DESCRIPTOR — layout matches UEFI spec.
+	* desc_size from get_memory_map() may be larger than sizeof this struct;
+	* always use boot_params->memory_descriptor_size to stride the array.
+	*/
 typedef struct {
 	uint32_t type;
 	uint32_t _pad; /* UEFI spec: 4-byte pad before physicalStart */
@@ -76,11 +76,11 @@ typedef struct {
 	uint64_t shared_buffer_size;
 } boot_params;
 /*
- * Linker-provided symbols marking the kernel image boundaries.
- * Used by mm_init to precisely reserve kernel pages.
- * Declared as arrays so taking their address gives the symbol value
- * without an extra indirection.
- */
+	* Linker-provided symbols marking the kernel image boundaries.
+	* Used by mm_init to precisely reserve kernel pages.
+	* Declared as arrays so taking their address gives the symbol value
+	* without an extra indirection.
+	*/
 extern uint8_t _kernel_start[];
 extern uint8_t _kernel_end[];
 

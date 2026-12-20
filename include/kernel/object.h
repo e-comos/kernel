@@ -1,7 +1,7 @@
 /*
- * E-comOS - Object system (USERSPACE SERVICE)
- * This should NOT be in kernel - move to userspace!
- */
+	* E-comOS - Object system (USERSPACE SERVICE)
+	* This should NOT be in kernel - move to userspace!
+	*/
 
 #ifndef USERSPACE_OBJECT_H
 #define USERSPACE_OBJECT_H

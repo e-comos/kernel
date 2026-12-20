@@ -1,19 +1,19 @@
 /*
-    E-comOS Kernel - SYSCALL/SYSRET mechanism support
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - SYSCALL/SYSRET mechanism support
+	Copyright (C) 2025,2026	 Saladin5101
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published
-    by the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU Affero General Public License as published
+	by the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Affero General Public License for more details.
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU Affero General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include <kernel/percpu.h>
@@ -30,11 +30,11 @@
 #define EFER_SCE (1 << 0) /* System Call Extensions (SYSCALL/SYSRET) */
 
 /* GDT selectors for SYSCALL/SYSRET (based on our GDT layout)
- * Index 1 (0x08): Kernel code segment
- * Index 2 (0x10): Kernel data segment
- * Index 3 (0x18): User data segment (with RPL=3 becomes 0x1B)
- * Index 4 (0x20): User code segment (with RPL=3 becomes 0x23)
- */
+	* Index 1 (0x08): Kernel code segment
+	* Index 2 (0x10): Kernel data segment
+	* Index 3 (0x18): User data segment (with RPL=3 becomes 0x1B)
+	* Index 4 (0x20): User code segment (with RPL=3 becomes 0x23)
+	*/
 #define KERNEL_CS 0x08 /* Kernel code segment (ring 0) */
 #define KERNEL_DS 0x10 /* Kernel data segment (ring 0) */
 #define USER_CS 0x23   /* User code segment (ring 3 when RPL=3) */
@@ -44,10 +44,10 @@
 extern void syscall_entry(void);
 
 /**
- * write_msr - Write a 64-bit value to a Model Specific Register
- * @msr: MSR address to write to
- * @value: 64-bit value to write
- */
+	* write_msr - Write a 64-bit value to a Model Specific Register
+	* @msr: MSR address to write to
+	* @value: 64-bit value to write
+	*/
 static void write_msr(uint32_t msr, uint64_t value) {
 	uint32_t low = (uint32_t)(value & 0xFFFFFFFFu);
 	uint32_t high = (uint32_t)((value >> 32) & 0xFFFFFFFFu);
@@ -55,10 +55,10 @@ static void write_msr(uint32_t msr, uint64_t value) {
 }
 
 /**
- * read_msr - Read a 64-bit value from a Model Specific Register
- * @msr: MSR address to read from
- * @return: 64-bit value read from MSR
- */
+	* read_msr - Read a 64-bit value from a Model Specific Register
+	* @msr: MSR address to read from
+	* @return: 64-bit value read from MSR
+	*/
 static uint64_t read_msr(uint32_t msr) {
 	uint32_t low, high;
 	__asm__ volatile("rdmsr" : "=a"(low), "=d"(high) : "c"(msr));
@@ -66,11 +66,11 @@ static uint64_t read_msr(uint32_t msr) {
 }
 
 /**
- * enable_syscall_mechanism - Enable SYSCALL/SYSRET instruction support
- *
- * Configures the necessary MSRs to allow user programs to use the SYSCALL
- * instruction for entering kernel mode and SYSRET for returning to user mode.
- */
+	* enable_syscall_mechanism - Enable SYSCALL/SYSRET instruction support
+	*
+	* Configures the necessary MSRs to allow user programs to use the SYSCALL
+	* instruction for entering kernel mode and SYSRET for returning to user mode.
+	*/
 void enable_syscall_mechanism(void) {
 	print_str("SYSCALL: Initializing SYSCALL/SYSRET mechanism...\n", 0x0A);
 

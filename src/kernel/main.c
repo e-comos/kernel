@@ -1,10 +1,10 @@
 /*
-    E-comOS Kernel - Main entry point
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - Main entry point
+	Copyright (C) 2025,2026	 Saladin5101
 
-    Precondition:  called from _start with interrupts disabled.
-    Precondition:  boot_params is either NULL or a valid UEFI memory map.
-    Postcondition: never returns.
+	Precondition:  called from _start with interrupts disabled.
+	Precondition:  boot_params is either NULL or a valid UEFI memory map.
+	Postcondition: never returns.
 */
 
 #include <kernel/arch/interrupts.h>

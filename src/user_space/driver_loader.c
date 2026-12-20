@@ -1,20 +1,20 @@
 /*
- * E-comOS Kernel - Driver Loader (Multiboot2 Module Parser)
- * Copyright (C) 2025,2026	Saladin5101
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.	 If not, see <https://www.gnu.org/licenses/>.
- */
+	* E-comOS Kernel - Driver Loader (Multiboot2 Module Parser)
+	* Copyright (C) 2025,2026	Saladin5101
+	*
+	* This program is free software: you can redistribute it and/or modify
+	* it under the terms of the GNU Affero General Public License as published
+	* by the Free Software Foundation, either version 3 of the License, or
+	* (at your option) any later version.
+	*
+	* This program is distributed in the hope that it will be useful,
+	* but WITHOUT ANY WARRANTY; without even the implied warranty of
+	* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+	* GNU Affero General Public License for more details.
+	*
+	* You should have received a copy of the GNU Affero General Public License
+	* along with this program.	 If not, see <https://www.gnu.org/licenses/>.
+	*/
 
 #include <kernel/debug.h>
 #include <kernel/mm.h>
@@ -30,7 +30,7 @@ uint64_t driver_phys_addr = 0;
 uint64_t driver_size = 0;
 
 /* Second module: the PS/2 keyboard driver.  It is a separate binary so the
- * keyboard can be built and replaced independently of the display driver. */
+	* keyboard can be built and replaced independently of the display driver. */
 uint64_t kbd_phys_addr = 0;
 uint64_t kbd_size = 0;
 uint64_t ata_phys_addr = 0;
@@ -41,7 +41,7 @@ uint64_t syscontrol_phys_addr = 0;
 uint64_t syscontrol_size = 0;
 
 /* Does the module's command line name this role?  GRUB passes the word after
- * the path verbatim, e.g. "module2 /boot/kbd.bin kbd" -> "kbd". */
+	* the path verbatim, e.g. "module2 /boot/kbd.bin kbd" -> "kbd". */
 static int mod_is(const struct multiboot_tag_module* mod, const char* name) {
 	const char* p = mod->cmdline;
 	uint32_t remaining = mod->size - sizeof(*mod);
@@ -61,15 +61,15 @@ static int mod_is(const struct multiboot_tag_module* mod, const char* name) {
 }
 
 /*
- * load_driver_from_multiboot - Scan Multiboot2 tags for a driver module.
- *
- * Searches for a module tag (type 3). If found, it stores the physical
- * address and size in the global variables driver_phys_addr and driver_size.
- * This allows the user-mode initialization code to later write it to
- * the shared boot_info structure.
- *
- * Returns: 0 on success, -1 on error or if no driver module is found.
- */
+	* load_driver_from_multiboot - Scan Multiboot2 tags for a driver module.
+	*
+	* Searches for a module tag (type 3). If found, it stores the physical
+	* address and size in the global variables driver_phys_addr and driver_size.
+	* This allows the user-mode initialization code to later write it to
+	* the shared boot_info structure.
+	*
+	* Returns: 0 on success, -1 on error or if no driver module is found.
+	*/
 int load_driver_from_multiboot(void* mb_info_addr) {
 	/* Fallback to the fixed physical address if none given */
 	if (!mb_info_addr || (uintptr_t)mb_info_addr == 0) {

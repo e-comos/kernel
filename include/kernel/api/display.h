@@ -1,7 +1,7 @@
 /*
- * E-com_os Microkernel - Display service API
- * Interface for userspace display drivers
- */
+	* E-com_os Microkernel - Display service API
+	* Interface for userspace display drivers
+	*/
 
 #ifndef KERNEL_API_DISPLAY_H
 #define KERNEL_API_DISPLAY_H

@@ -1,9 +1,9 @@
 /*
-    E-comOS Kernel - Memory Manager Interface
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - Memory Manager Interface
+	Copyright (C) 2025,2026	 Saladin5101
 
-    Invariant: page_bitmap bit i == 1  ↔  physical page i is allocated.
-    Invariant: next_free_page ≤ MAX_PAGES at all times.
+	Invariant: page_bitmap bit i == 1  ↔  physical page i is allocated.
+	Invariant: next_free_page ≤ MAX_PAGES at all times.
 */
 
 #ifndef KERNEL_MM_H
@@ -38,8 +38,8 @@
 #define PTE_GLOBAL (1u << 8)
 
 /* ------------------------------------------------------------
- * Physical page-table bit definitions (match x86-64 hardware)
- * ------------------------------------------------------------ */
+	* Physical page-table bit definitions (match x86-64 hardware)
+	* ------------------------------------------------------------ */
 #define MM_FLAG_PRESENT (1u << 0)  /* Page present (required) */
 #define MM_FLAG_READ (1u << 0)     /* Same as PRESENT; kept for compatibility */
 #define MM_FLAG_WRITE (1u << 1)    /* Writable */
@@ -89,50 +89,50 @@ typedef enum {
 } memory_status;
 
 /*
- * mm_init — initialise the physical page allocator.
- *
- * Precondition:  called exactly once, before any mm_alloc_page call.
- * Precondition:  interrupts are disabled.
- * Postcondition: page_bitmap reflects all usable physical pages;
- *				  kernel image pages are marked allocated.
- * Postcondition: next_free_page points to the first free page index,
- *				  or equals MAX_PAGES if no free pages exist.
- *
- * boot_params may be NULL; in that case a conservative fallback is used.
- */
+	* mm_init — initialise the physical page allocator.
+	*
+	* Precondition:  called exactly once, before any mm_alloc_page call.
+	* Precondition:  interrupts are disabled.
+	* Postcondition: page_bitmap reflects all usable physical pages;
+	*				  kernel image pages are marked allocated.
+	* Postcondition: next_free_page points to the first free page index,
+	*				  or equals MAX_PAGES if no free pages exist.
+	*
+	* boot_params may be NULL; in that case a conservative fallback is used.
+	*/
 memory_status mm_init(boot_params* boot_params);
 
 /*
- * mm_alloc_page — allocate one physical page (4 KB).
- * Returns physical address, or NULL if OOM.
- * NOT interrupt-safe; caller must disable interrupts if needed.
- */
+	* mm_alloc_page — allocate one physical page (4 KB).
+	* Returns physical address, or NULL if OOM.
+	* NOT interrupt-safe; caller must disable interrupts if needed.
+	*/
 void* mm_alloc_page(void);
 
 /* mm_free_page — release a page previously returned by mm_alloc_page. */
 void mm_free_page(void* page);
 
 /*
- * mm_alloc_pages — allocate multiple contiguous physical pages.
- * Returns physical address, or NULL if OOM.
- */
+	* mm_alloc_pages — allocate multiple contiguous physical pages.
+	* Returns physical address, or NULL if OOM.
+	*/
 void* mm_alloc_pages(uint32_t count);
 
 /* mm_free_pages — release contiguous pages. */
 void mm_free_pages(void* pages, uint32_t count);
 
 /*
- * mm_map_page — insert a vaddr→paddr mapping into the current page tables.
- * flags: combination of MM_FLAG_* constants (uint64_t to support NX bit).
- */
+	* mm_map_page — insert a vaddr→paddr mapping into the current page tables.
+	* flags: combination of MM_FLAG_* constants (uint64_t to support NX bit).
+	*/
 int mm_map_page(uint64_t vaddr, uint64_t paddr, uint64_t flags);
 int mm_unmap_page(uint64_t vaddr);
 
 /*
- * mm_enable_paging — load CR3 and set CR0.PG.
- * Precondition: page tables built by build_page_tables() (called from mm_init).
- * Panics if page tables are not ready.
- */
+	* mm_enable_paging — load CR3 and set CR0.PG.
+	* Precondition: page tables built by build_page_tables() (called from mm_init).
+	* Panics if page tables are not ready.
+	*/
 void mm_enable_paging(void);
 
 /* Convert physical <-> virtual helpers (implemented in src/mm/mm.c). */
@@ -140,8 +140,8 @@ void* mm_phys_to_virt(uintptr_t phys);
 uintptr_t mm_virt_to_phys(void* virt);
 
 /*
- * Kernel heap allocator (built on top of page allocator)
- */
+	* Kernel heap allocator (built on top of page allocator)
+	*/
 void* kmalloc(size_t size, uint32_t flags);
 void kfree(void* ptr);
 void* kcalloc(size_t num, size_t size);

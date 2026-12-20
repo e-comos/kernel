@@ -1,6 +1,6 @@
 /*
-    E-comOS Kernel - Per-CPU data structures implementation
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - Per-CPU data structures implementation
+	Copyright (C) 2025,2026	 Saladin5101
 */
 
 #include <kernel/debug.h>

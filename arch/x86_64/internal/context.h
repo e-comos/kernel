@@ -1,6 +1,6 @@
 /*
- * E-com_os x86_64 - Context switching
- */
+	* E-com_os x86_64 - Context switching
+	*/
 
 #ifndef ARCH_X86_64_INTERNAL_CONTEXT_H
 #define ARCH_X86_64_INTERNAL_CONTEXT_H

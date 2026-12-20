@@ -1,6 +1,6 @@
 /*
- * E-com_os x86_64 - Paging structures
- */
+	* E-com_os x86_64 - Paging structures
+	*/
 
 #ifndef ARCH_X86_64_INTERNAL_PAGING_H
 #define ARCH_X86_64_INTERNAL_PAGING_H
@@ -29,6 +29,6 @@ struct page_directory {
 void paging_init(void);
 void paging_enable(void);
 int paging_map_page(uint32_t virtual_addr, uint32_t physical_addr,
-                    uint32_t flags);
+					uint32_t flags);
 
 #endif

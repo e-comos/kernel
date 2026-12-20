@@ -1,20 +1,20 @@
 /**
- * E-comOS Kernel - A kernel for E-comOS
- * Copyright (C) 2025, 2026 Junhao Ding(@Saladin5101)
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as
- * published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.	 If not, see <https://www.gnu.org/licenses/>.
- */
+	* E-comOS Kernel - A kernel for E-comOS
+	* Copyright (C) 2025, 2026 Junhao Ding(@Saladin5101)
+	*
+	* This program is free software: you can redistribute it and/or modify
+	* it under the terms of the GNU Affero General Public License as
+	* published by the Free Software Foundation, either version 3 of the
+	* License, or (at your option) any later version.
+	*
+	* This program is distributed in the hope that it will be useful,
+	* but WITHOUT ANY WARRANTY; without even the implied warranty of
+	* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+	* GNU Affero General Public License for more details.
+	*
+	* You should have received a copy of the GNU Affero General Public License
+	* along with this program.	 If not, see <https://www.gnu.org/licenses/>.
+	*/
 #include <kernel/boot.h>
 #include <kernel/mm.h>
 #include <kernel/printkit/print.h>
@@ -23,7 +23,7 @@
 #include <user_space/driver_loader.h>
 /* Forward declarations */
 extern void idt_set_gate(uint8_t num, uint64_t base, uint16_t sel,
-                         uint8_t flags);
+							uint8_t flags);
 extern void isr14(void); /* Page fault handler from isr.s */
 
 /* ------------------------------------------------------------------ */
@@ -40,8 +40,8 @@ extern void isr14(void); /* Page fault handler from isr.s */
 /* ------------------------------------------------------------------ */
 
 /* Number of pages to reserve for the kernel image.
- * Computed precisely from linker symbols at runtime; this is the
- * upper bound used before mm_init has run (should never be needed). */
+	* Computed precisely from linker symbols at runtime; this is the
+	* upper bound used before mm_init has run (should never be needed). */
 #define KERNEL_RESERVED_PAGES_FALLBACK 64u /* 256 KB conservative bound */
 
 /* Kernel heap constants */
@@ -66,8 +66,8 @@ uint32_t next_free_page = 0;
 int page_tables_ready = 0;
 
 /* Convert a physical address to its higher-half kernel virtual address.
- * Higher-half mapping: KERNEL_BASE + physical_address
- */
+	* Higher-half mapping: KERNEL_BASE + physical_address
+	*/
 void* mm_phys_to_virt(uintptr_t phys) {
 	return (void*)(KERNEL_BASE + phys);
 }
@@ -94,12 +94,12 @@ static uintptr_t heap_end = 0;
 #define NUM_PTS 8u
 
 uint64_t pml4[PML4_ENTRIES]
-    __attribute__((section(".paging"), aligned(PAGE_SIZE)));
+	__attribute__((section(".paging"), aligned(PAGE_SIZE)));
 uint64_t pdpt[PDPT_ENTRIES]
-    __attribute__((section(".paging"), aligned(PAGE_SIZE)));
+	__attribute__((section(".paging"), aligned(PAGE_SIZE)));
 uint64_t pd[PD_ENTRIES] __attribute__((section(".paging"), aligned(PAGE_SIZE)));
 uint64_t pt[NUM_PTS][PT_ENTRIES]
-    __attribute__((section(".paging"), aligned(PAGE_SIZE)));
+	__attribute__((section(".paging"), aligned(PAGE_SIZE)));
 
 /* ------------------------------------------------------------------ */
 /* Panic helper (no dependency on heap)								  */
@@ -1124,11 +1124,11 @@ void mm_check_page(uint64_t vaddr) {
 
 /* ------------------------------------------------------------------ */
 /* mm_lookup_entry - read the leaf page-table entry of a virtual address
- *
- * Returns the raw entry, or 0 when any level of the walk is not present.
- * If the mapping is covered by a 2MB huge page the PDE itself is returned
- * and *is_huge is set to 1.
- * ------------------------------------------------------------------ */
+	*
+	* Returns the raw entry, or 0 when any level of the walk is not present.
+	* If the mapping is covered by a 2MB huge page the PDE itself is returned
+	* and *is_huge is set to 1.
+	* ------------------------------------------------------------------ */
 static uint64_t mm_lookup_entry(uint64_t vaddr, int* is_huge) {
 	*is_huge = 0;
 
@@ -1168,23 +1168,23 @@ static uint64_t mm_lookup_entry(uint64_t vaddr, int* is_huge) {
 /* Dynamic page fault handler										   */
 /* ------------------------------------------------------------------ */
 /*
- * handle_page_fault - Handle a page fault by dynamically allocating a page
- *
- * This function is called from isr_handler AFTER the interrupt stub has
- * saved all registers and switched to a known-good kernel stack.
- *
- * Parameters:
- *	 fault_addr - Virtual address that caused the fault (from CR2)
- *	 error_code - Page fault error code (P, W/R, U/S, RSV, I/D bits)
- *
- * Return:
- *	 1 if page fault was handled (map a new page)
- *	 0 if unhandled (should halt)
- *
- * IMPORTANT: This function must NOT be called directly from an ISR stub!
- * The ISR stub must save all registers first, then call isr_handler,
- * which then calls this function safely.
- */
+	* handle_page_fault - Handle a page fault by dynamically allocating a page
+	*
+	* This function is called from isr_handler AFTER the interrupt stub has
+	* saved all registers and switched to a known-good kernel stack.
+	*
+	* Parameters:
+	*	 fault_addr - Virtual address that caused the fault (from CR2)
+	*	 error_code - Page fault error code (P, W/R, U/S, RSV, I/D bits)
+	*
+	* Return:
+	*	 1 if page fault was handled (map a new page)
+	*	 0 if unhandled (should halt)
+	*
+	* IMPORTANT: This function must NOT be called directly from an ISR stub!
+	* The ISR stub must save all registers first, then call isr_handler,
+	* which then calls this function safely.
+	*/
 int handle_page_fault(uint64_t fault_addr, uint64_t error_code) {
 	/* Calculate the 4KB aligned page boundary */
 	uint64_t page_start = fault_addr & ~0xFFFULL;

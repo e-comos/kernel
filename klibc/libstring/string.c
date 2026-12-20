@@ -1,12 +1,12 @@
 /**
- * Implementation of string and memory manipulation functions
- */
+	* Implementation of string and memory manipulation functions
+	*/
 
 #include <klibc/stdarg.h>
 #include <klibc/string.h>
 /* ================================================================
- * Memory manipulation functions
- * ================================================================ */
+	* Memory manipulation functions
+	* ================================================================ */
 
 void* memcpy(void* dest, const void* src, size_t n) {
 	char* d = (char*)dest;
@@ -59,8 +59,8 @@ int memcmp(const void* s1, const void* s2, size_t n) {
 }
 
 /* ================================================================
- * String manipulation functions
- * ================================================================ */
+	* String manipulation functions
+	* ================================================================ */
 
 size_t strlen(const char* s) {
 	size_t len = 0;
@@ -197,8 +197,8 @@ char* strrev(char* s) {
 }
 
 /* ================================================================
- * Memory and string search functions
- * ================================================================ */
+	* Memory and string search functions
+	* ================================================================ */
 
 void* memchr(const void* s, int c, size_t n) {
 	const unsigned char* p = (const unsigned char*)s;
@@ -213,8 +213,8 @@ void* memchr(const void* s, int c, size_t n) {
 }
 
 /* ================================================================
- * String to number conversion functions
- * ================================================================ */
+	* String to number conversion functions
+	* ================================================================ */
 
 int atoi(const char* s) {
 	int result = 0;
@@ -357,8 +357,8 @@ unsigned long strtoul(const char* s, char** endptr, int base) {
 }
 
 /* ================================================================
- * String formatting functions (simple implementation)
- * ================================================================ */
+	* String formatting functions (simple implementation)
+	* ================================================================ */
 
 static void format_putc(char* buf, int* pos, int max_len, char c) {
 	if (*pos < max_len - 1) {
@@ -368,17 +368,17 @@ static void format_putc(char* buf, int* pos, int max_len, char c) {
 }
 
 /* ------------------------------------------------------------------
- * Shared formatting core used by sprintf() and snprintf().
- *
- * Supported conversions:
- *	 %d %i %u %x %X %p %s %c %%
- * Supported length modifiers:
- *	 l  ll  z
- * Supported flags / width:
- *	 '-'  left align
- *	 '0'  zero pad (numeric conversions only; applied after the sign/0x)
- *	 any decimal field width, e.g. %016llX
- * ------------------------------------------------------------------ */
+	* Shared formatting core used by sprintf() and snprintf().
+	*
+	* Supported conversions:
+	*	 %d %i %u %x %X %p %s %c %%
+	* Supported length modifiers:
+	*	 l  ll  z
+	* Supported flags / width:
+	*	 '-'  left align
+	*	 '0'  zero pad (numeric conversions only; applied after the sign/0x)
+	*	 any decimal field width, e.g. %016llX
+	* ------------------------------------------------------------------ */
 static int fmt_ull(char* out, unsigned long long v, unsigned int base, int upper) {
 	const char* digits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
 	char rev[24];
@@ -623,8 +623,8 @@ int snprintf(char* buf, size_t size, const char* format, ...) {
 }
 
 /* ================================================================
- * Character classification functions
- * ================================================================ */
+	* Character classification functions
+	* ================================================================ */
 
 int isdigit(int c) {
 	return (c >= '0' && c <= '9');
@@ -652,8 +652,8 @@ int isspace(int c) {
 }
 
 /* ================================================================
- * Character conversion functions
- * ================================================================ */
+	* Character conversion functions
+	* ================================================================ */
 
 int toupper(int c) {
 	if (islower(c)) {

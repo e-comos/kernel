@@ -1,6 +1,6 @@
 /*
- * E-com_os x86_64 - Global Descriptor Table
- */
+	* E-com_os x86_64 - Global Descriptor Table
+	*/
 
 #ifndef ARCH_X86_64_INTERNAL_GDT_H
 #define ARCH_X86_64_INTERNAL_GDT_H
@@ -26,6 +26,6 @@ struct gdt_ptr {
 // GDT functions
 void gdt_init(void);
 void gdt_set_gate(int num, uint32_t base, uint32_t limit, uint8_t access,
-                  uint8_t gran);
+					uint8_t gran);
 
 #endif

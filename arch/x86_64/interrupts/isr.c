@@ -1,52 +1,52 @@
 /* isr.c - Interrupt Service Routines for E-comOS Kernel
- *
- * Self-contained: no external headers beyond <stdint.h>.
- * No paging, no keyboard wait.	 Dumps all info then halts.
- *
- * Color scheme (VGA text-mode attribute bytes):
- *	 0x0A  green   - general-purpose registers, CS decode
- *	 0x0E  yellow  - segment and control registers
- *	 0x0F  white   - stack trace
- *	 0x0C  red	   - exception title, fatal halt message
- */
+	*
+	* Self-contained: no external headers beyond <stdint.h>.
+	* No paging, no keyboard wait.	 Dumps all info then halts.
+	*
+	* Color scheme (VGA text-mode attribute bytes):
+	*	 0x0A  green   - general-purpose registers, CS decode
+	*	 0x0E  yellow  - segment and control registers
+	*	 0x0F  white   - stack trace
+	*	 0x0C  red	   - exception title, fatal halt message
+	*/
 
 #include <stdint.h>
 
 /* Verbose register dump switch.  The compact one-line summary below is
- * always printed; the 100-line dump is only compiled when this is 1. */
+	* always printed; the 100-line dump is only compiled when this is 1. */
 #ifndef EXC_VERBOSE_DUMP
 #define EXC_VERBOSE_DUMP 0
 #endif
 
 /* Scheduler / panic entry points (declared here to keep this file
- * self-contained, matching the print_str declarations below). */
+	* self-contained, matching the print_str declarations below). */
 uint32_t sched_get_current_tid(void);
 void sched_kill_current(void);
 void kernel_panic(const char* msg);
 
 /* ---------------------------------------------------------------------------
- * External print functions (implemented in src/printkit/print.c)
- * ---------------------------------------------------------------------------
- */
+	* External print functions (implemented in src/printkit/print.c)
+	* ---------------------------------------------------------------------------
+	*/
 void print_str(const char* str, uint8_t color);
 void print_hex64(uint64_t value, uint8_t color);
 void print_num64(uint64_t value, uint8_t color);
 
 /* ---------------------------------------------------------------------------
- * registers_t
- *
- * Field order MUST match the push sequence in isr.s SAVE_REGS + stub pushes.
- *
- * SAVE_REGS pushes (first push = highest address, last push -> RSP):
- *	 rax rbx rcx rdx rsi rdi rbp r8 r9 r10 r11 r12 r13 r14 r15
- * So from RSP upward:
- *	 r15 r14 r13 r12 r11 r10 r9 r8 rbp rdi rsi rdx rcx rbx rax
- * Then stub pushes:
- *	 int_no	 err_code
- * Then CPU-pushed frame:
- *	 rip  cs  rflags  rsp  ss
- * ---------------------------------------------------------------------------
- */
+	* registers_t
+	*
+	* Field order MUST match the push sequence in isr.s SAVE_REGS + stub pushes.
+	*
+	* SAVE_REGS pushes (first push = highest address, last push -> RSP):
+	*	 rax rbx rcx rdx rsi rdi rbp r8 r9 r10 r11 r12 r13 r14 r15
+	* So from RSP upward:
+	*	 r15 r14 r13 r12 r11 r10 r9 r8 rbp rdi rsi rdx rcx rbx rax
+	* Then stub pushes:
+	*	 int_no	 err_code
+	* Then CPU-pushed frame:
+	*	 rip  cs  rflags  rsp  ss
+	* ---------------------------------------------------------------------------
+	*/
 typedef struct {
 	uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
 	uint64_t rbp, rdi, rsi, rdx, rcx, rbx, rax;
@@ -55,9 +55,9 @@ typedef struct {
 } __attribute__((packed)) registers_t;
 
 /* ---------------------------------------------------------------------------
- * Exception names (Intel SDM Vol.3, Table 6-1)
- * ---------------------------------------------------------------------------
- */
+	* Exception names (Intel SDM Vol.3, Table 6-1)
+	* ---------------------------------------------------------------------------
+	*/
 static const char* exc_names[32] = {
 	"Divide Error",                   /*  0	 #DE */
 	"Debug",                          /*  1	 #DB */
@@ -94,9 +94,9 @@ static const char* exc_names[32] = {
 };
 
 /* ---------------------------------------------------------------------------
- * Inline CR readers
- * ---------------------------------------------------------------------------
- */
+	* Inline CR readers
+	* ---------------------------------------------------------------------------
+	*/
 static inline uint64_t read_cr0(void) {
 	uint64_t v;
 	__asm__ volatile("movq %%cr0, %0" : "=r"(v));
@@ -119,9 +119,9 @@ static inline uint64_t read_cr4(void) {
 }
 
 /* ---------------------------------------------------------------------------
- * Small formatting helpers
- * ---------------------------------------------------------------------------
- */
+	* Small formatting helpers
+	* ---------------------------------------------------------------------------
+	*/
 static void pr_reg(const char* name, uint64_t val, uint8_t c) {
 	print_str(name, c);
 	print_str(": 0x", c);
@@ -129,9 +129,9 @@ static void pr_reg(const char* name, uint64_t val, uint8_t c) {
 }
 
 /* ---------------------------------------------------------------------------
- * decode_cs - print GDT selector fields and privilege level
- * ---------------------------------------------------------------------------
- */
+	* decode_cs - print GDT selector fields and privilege level
+	* ---------------------------------------------------------------------------
+	*/
 static void decode_cs(uint64_t cs) {
 	uint8_t c = 0x0A;
 	print_str("CS Decode:\n", c);
@@ -157,22 +157,22 @@ static void decode_cs(uint64_t cs) {
 }
 
 /* ---------------------------------------------------------------------------
- * isr_handler - called from isr_common_stub
- *
- *	 rdi = registers_t*	 (RSP after SAVE_REGS)
- *
- * For fatal exceptions this function never returns (halts in place).
- * For #BP (3), #OF (4), and #PF (14) it returns so execution can resume.
- * ---------------------------------------------------------------------------
- */
+	* isr_handler - called from isr_common_stub
+	*
+	*	 rdi = registers_t*	 (RSP after SAVE_REGS)
+	*
+	* For fatal exceptions this function never returns (halts in place).
+	* For #BP (3), #OF (4), and #PF (14) it returns so execution can resume.
+	* ---------------------------------------------------------------------------
+	*/
 /* ---------------------------------------------------------------------------
- * Tiny string builder used for the panic message.
- *
- * Assembled by hand rather than with snprintf() so the panic path has no
- * dependency on the printf implementation (it used to be limited to
- * %d %s %c %x, and klibc's stdarg walked the stack by hand).
- * ---------------------------------------------------------------------------
- */
+	* Tiny string builder used for the panic message.
+	*
+	* Assembled by hand rather than with snprintf() so the panic path has no
+	* dependency on the printf implementation (it used to be limited to
+	* %d %s %c %x, and klibc's stdarg walked the stack by hand).
+	* ---------------------------------------------------------------------------
+	*/
 static int fmt_putc(char* buf, int cap, int pos, char c) {
 	if (pos < cap - 1)
 		buf[pos] = c;

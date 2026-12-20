@@ -1,19 +1,19 @@
 /*
-    E-com_os Kernel - IRQ handler (64-bit)
-    Copyright (C) 2025,2026	 Saladin5101
+	E-com_os Kernel - IRQ handler (64-bit)
+	Copyright (C) 2025,2026	 Saladin5101
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published
-    by the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU Affero General Public License as published
+	by the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Affero General Public License for more details.
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU Affero General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include <kernel/sched.h>
@@ -60,7 +60,7 @@ static void irq_ack(uint8_t irq) {
 static void (*irq_handlers[16])(void) = {0};
 
 /* Wakes any user-space thread blocked in SYS_IRQ_WAIT for this IRQ.
- * Generic mechanism: the kernel does not know who waits or why. */
+	* Generic mechanism: the kernel does not know who waits or why. */
 extern void syscall_irq_notify(uint8_t irq_num);
 
 void irq_install_handler(uint8_t irq, void (*handler)(void)) {
@@ -69,7 +69,7 @@ void irq_install_handler(uint8_t irq, void (*handler)(void)) {
 }
 
 /* Allow an IRQ through the PIC mask.  The mask inherited from the BIOS
- * leaves almost everything blocked, including IRQ1. */
+	* leaves almost everything blocked, including IRQ1. */
 void irq_unmask(uint8_t irq) {
 	if (irq >= 16)
 		return;

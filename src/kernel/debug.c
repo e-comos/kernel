@@ -1,19 +1,19 @@
 /*
-    E-comOS Kernel - Early Initialization and Debugging
-    Copyright (C) 2025,2026	 Saladin5101
+	E-comOS Kernel - Early Initialization and Debugging
+	Copyright (C) 2025,2026	 Saladin5101
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published
-    by the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU Affero General Public License as published
+	by the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Affero General Public License for more details.
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU Affero General Public License
+	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include <kernel/debug.h>
@@ -37,9 +37,9 @@ static inline uint8_t inb(uint16_t port) {
 }
 
 /*-----------------------------------------------------------------------------
- * Serial Port (COM1) Debugging Functions
- *-----------------------------------------------------------------------------
- */
+	* Serial Port (COM1) Debugging Functions
+	*-----------------------------------------------------------------------------
+	*/
 void early_debug_init(void) {
 	outb(COM1 + 1, 0x00); /* Disable all interrupts */
 	outb(COM1 + 3, 0x80); /* Enable DLAB (set baud rate divisor) */
@@ -66,9 +66,9 @@ void early_debug_putc(char c) {
 }
 
 /*-----------------------------------------------------------------------------
- * Kernel Panic and Logging
- *-----------------------------------------------------------------------------
- */
+	* Kernel Panic and Logging
+	*-----------------------------------------------------------------------------
+	*/
 void kernel_panic(const char* msg) {
 	/* Disable interrupts immediately */
 	__asm__ volatile("cli");
@@ -120,14 +120,14 @@ void kernel_log(const char* msg) {
 }
 
 /*-----------------------------------------------------------------------------
- * SSE/SSE2 Detection and Enable
- *
- * The user-space program contains SSE instructions (movdqa, etc.).
- * The CPU must have SSE/SSE2 explicitly enabled in CR0 and CR4
- * before any such instruction is executed, otherwise an
- * Invalid Opcode (#UD) exception will be raised.
- *-----------------------------------------------------------------------------
- */
+	* SSE/SSE2 Detection and Enable
+	*
+	* The user-space program contains SSE instructions (movdqa, etc.).
+	* The CPU must have SSE/SSE2 explicitly enabled in CR0 and CR4
+	* before any such instruction is executed, otherwise an
+	* Invalid Opcode (#UD) exception will be raised.
+	*-----------------------------------------------------------------------------
+	*/
 void enable_sse(void) {
 	uint32_t eax, ebx, ecx, edx;
 	const char* log_prefix = "[CPU/SSE] ";
@@ -181,9 +181,9 @@ void enable_sse(void) {
 }
 
 /*-----------------------------------------------------------------------------
- * NXE (No-Execute Enable) Detection and Setup
- *-----------------------------------------------------------------------------
- */
+	* NXE (No-Execute Enable) Detection and Setup
+	*-----------------------------------------------------------------------------
+	*/
 void enable_nxe(void) {
 	const char* log_prefix = "[CPU/NXE] ";
 
@@ -220,22 +220,22 @@ void enable_nxe(void) {
 }
 
 /*-----------------------------------------------------------------------------
- * Early Kernel Initialization Entry Point
- *
- * This function is called from the kernel boot strap code (written in assembly)
- * after the basic CPU mode (long mode) and a temporary stack are set up,
- * but before most kernel subsystems (memory manager, scheduler, etc.) are
- * initialized.
- *
- * Parameters:
- *	 multiboot_magic - The magic number from the bootloader (e.g., GRUB)
- *	 multiboot_info	 - Physical address of the Multiboot information structure
- *
- * Returns:
- *	 0 on success, or a negative error code on failure (though failure typically
- *	 leads to a panic/halt).
- *-----------------------------------------------------------------------------
- */
+	* Early Kernel Initialization Entry Point
+	*
+	* This function is called from the kernel boot strap code (written in assembly)
+	* after the basic CPU mode (long mode) and a temporary stack are set up,
+	* but before most kernel subsystems (memory manager, scheduler, etc.) are
+	* initialized.
+	*
+	* Parameters:
+	*	 multiboot_magic - The magic number from the bootloader (e.g., GRUB)
+	*	 multiboot_info	 - Physical address of the Multiboot information structure
+	*
+	* Returns:
+	*	 0 on success, or a negative error code on failure (though failure typically
+	*	 leads to a panic/halt).
+	*-----------------------------------------------------------------------------
+	*/
 int early_kernel_init(uint32_t multiboot_magic, uint32_t multiboot_info) {
 	/* Suppress unused parameter warnings for now */
 	(void)multiboot_magic;

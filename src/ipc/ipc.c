@@ -1,20 +1,20 @@
 /**
- * E-comOS Kernel - The Kernel of E-comOS Operating System
- * Copyright (C) 2025,2026 Saladin5101
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as
- * published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along this program.	If not, see <https://www.gnu.org/licenses />.
- */
+	* E-comOS Kernel - The Kernel of E-comOS Operating System
+	* Copyright (C) 2025,2026 Saladin5101
+	*
+	* This program is free software: you can redistribute it and/or modify
+	* it under the terms of the GNU Affero General Public License as
+	* published by the Free Software Foundation, either version 3 of the
+	* License, or (at your option) any later version.
+	*
+	* This program is distributed in the hope that it will be useful,
+	* but WITHOUT ANY WARRANTY; without even the implied warranty of
+	* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+	* GNU Affero General Public License for more details.
+	*
+	* You should have received a copy of the GNU Affero General Public License
+	* along this program.	If not, see <https://www.gnu.org/licenses />.
+	*/
 #include <kernel/internal/kernel.h>
 #include <kernel/ipc.h>
 #include <kernel/mm.h>
@@ -22,7 +22,7 @@
 #include <klibc/string.h>
 
 /* Wake every thread parked in the ipc_send() backpressure loop.  With only a
- * handful of threads a scan is cheaper than per-queue wait lists. */
+	* handful of threads a scan is cheaper than per-queue wait lists. */
 extern void sched_wake_blocked_senders(void);
 
 int ipc_send(thread_id target, ipc_message_t* msg) {

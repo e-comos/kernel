@@ -5,14 +5,14 @@
 #include <stddef.h>
 #include <stdint.h>
 /*========================================
- * Kernel Process Management Core Interface
- * Only includes what the kernel must provide
- * User-space C library builds on top of this
- ========================================*/
+	* Kernel Process Management Core Interface
+	* Only includes what the kernel must provide
+	* User-space C library builds on top of this
+	========================================*/
 
 /*------------------
- * Process Identifier
- *-----------------*/
+	* Process Identifier
+	*-----------------*/
 typedef int32_t tid_t;
 #define tid_INVALID (-1)
 #define tid_KERNEL (0) /* Kernel process ID */
@@ -20,8 +20,8 @@ typedef int32_t tid_t;
 #define tid_INIT (1)   /* First user process */
 
 /*------------------
- * Process State (Internal to kernel)
- *-----------------*/
+	* Process State (Internal to kernel)
+	*-----------------*/
 typedef enum {
 	PROC_NEW,      /* New, not ready */
 	PROC_READY,    /* Ready to run */
@@ -33,8 +33,8 @@ typedef enum {
 } proc_state_t;
 
 /*------------------
- * Process Context (Register state)
- *-----------------*/
+	* Process Context (Register state)
+	*-----------------*/
 typedef struct {
 	uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
 	uint64_t rdi, rsi, rbp, rbx, rdx, rcx, rax;
@@ -49,8 +49,8 @@ typedef struct {
 } proc_context_t;
 
 /*------------------
- * Process Memory Mapping (Kernel internal management)
- *-----------------*/
+	* Process Memory Mapping (Kernel internal management)
+	*-----------------*/
 typedef struct {
 	uintptr_t code_start; /* Code segment physical address */
 	size_t code_size;     /* Code segment size */
@@ -65,9 +65,9 @@ typedef struct {
 } proc_memory_t;
 
 /*------------------
- * Process Control Block (PCB)
- * Kernel internal management, not exposed to user-space
- *-----------------*/
+	* Process Control Block (PCB)
+	* Kernel internal management, not exposed to user-space
+	*-----------------*/
 typedef struct proc {
 	/* Basic information */
 	tid_t tid;          /* Process ID */
@@ -116,9 +116,9 @@ typedef struct proc {
 #define PROC_FLAG_SIGNAL (1 << 4) /* Supports signals */
 
 /*------------------
- * Process Management Functions (Internal to kernel)
- * These functions can only be called from Ring 0
- *-----------------*/
+	* Process Management Functions (Internal to kernel)
+	* These functions can only be called from Ring 0
+	*-----------------*/
 
 /* Process table management */
 void proc_table_init(void);
@@ -168,9 +168,9 @@ void proc_dump_all(void);
 int proc_count(void);
 
 /*------------------
- * System call handler functions
- * These functions handle requests from user-space
- *-----------------*/
+	* System call handler functions
+	* These functions handle requests from user-space
+	*-----------------*/
 
 /* System call numbers definition */
 #define SYS_PROC_CREATE 1
