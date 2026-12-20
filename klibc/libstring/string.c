@@ -222,7 +222,7 @@ int atoi(const char* s) {
 
 	/* Skip whitespace */
 	while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f' ||
-		   *s == '\v') {
+	       *s == '\v') {
 		s++;
 	}
 
@@ -249,7 +249,7 @@ long strtol(const char* s, char** endptr, int base) {
 
 	/* Skip whitespace */
 	while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f' ||
-		   *s == '\v') {
+	       *s == '\v') {
 		s++;
 	}
 
@@ -309,7 +309,7 @@ unsigned long strtoul(const char* s, char** endptr, int base) {
 
 	/* Skip whitespace */
 	while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f' ||
-		   *s == '\v') {
+	       *s == '\v') {
 		s++;
 	}
 
@@ -546,7 +546,7 @@ static int format_core(char* buf, int max_len, const char* format, va_list args)
 
 		case 'p': {
 			unsigned long long uv =
-				(unsigned long long)(uintptr_t)va_arg(args, void*);
+			    (unsigned long long)(uintptr_t)va_arg(args, void*);
 			prefix[plen++] = '0';
 			prefix[plen++] = 'x';
 			blen = fmt_ull(body, uv, 16, 0);
@@ -648,7 +648,7 @@ int isalnum(int c) {
 
 int isspace(int c) {
 	return (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
-			c == '\v');
+	        c == '\v');
 }
 
 /* ================================================================

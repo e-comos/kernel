@@ -1,19 +1,19 @@
 /*
-	E-comOS Kernel - Syscall handler
-	Copyright (C) 2025,2026	 Saladin5101
+    E-comOS Kernel - Syscall handler
+    Copyright (C) 2025,2026	 Saladin5101
 
-	This program is free software: you can redistribute it and/or modify
-	it under the terms of the GNU Affero General Public License as published
-	by the Free Software Foundation, either version 3 of the License, or
-	(at your option) any later version.
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
 
-	This program is distributed in the hope that it will be useful,
-	but WITHOUT ANY WARRANTY; without even the implied warranty of
-	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-	GNU Affero General Public License for more details.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
 
-	You should have received a copy of the GNU Affero General Public License
-	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include <kernel/debug.h>
@@ -45,7 +45,7 @@ static volatile uint32_t irq_occurred[MAX_IRQS];
 static volatile uint32_t irq_occurrence_count[MAX_IRQS];
 
 #define USER_ADDRESS_START 0x400000ULL
-#define USER_ADDRESS_END   0xC00000ULL
+#define USER_ADDRESS_END 0xC00000ULL
 
 static int user_range_valid(uintptr_t address, size_t size) {
 	if (size == 0)
@@ -86,14 +86,14 @@ void syscall_irq_init(void) {
 static int find_irq_waiter(uint32_t tid, uint8_t irq_num) {
 	for (uint32_t i = 0; i < num_waiters; i++) {
 		if (irq_waiters[i].is_active && irq_waiters[i].tid == tid &&
-			irq_waiters[i].irq_number == irq_num)
+		    irq_waiters[i].irq_number == irq_num)
 			return (int)i;
 	}
 	return -1;
 }
 
 static int add_irq_waiter(uint32_t tid, uint8_t irq_num, uint8_t flags,
-						  uint32_t timeout_ms) {
+	                      uint32_t timeout_ms) {
 	if (find_irq_waiter(tid, irq_num) >= 0)
 		return -2;
 	for (uint32_t i = 0; i < MAX_IRQ_WAITERS; i++) {
@@ -159,10 +159,8 @@ void syscall_irq_check_timeouts(void) {
 	}
 }
 
-
-
 static long irq_wait_syscall(uint8_t irq_num, uint8_t flags,
-					uint32_t timeout_ms) {
+	                         uint32_t timeout_ms) {
 	if (irq_num >= MAX_IRQS)
 		return -1;
 	uint32_t tid = sched_get_current_tid();
@@ -202,10 +200,8 @@ static long irq_wait_syscall(uint8_t irq_num, uint8_t flags,
 	return 0;
 }
 
-
-
 long syscall_handler(uint32_t num, uint32_t arg1, uint32_t arg2,
-					 uint32_t arg3) {
+	                 uint32_t arg3) {
 	switch (num) {
 	case SYS_IPC_SEND: {
 		thread_id tid = (thread_id)arg1;
@@ -255,9 +251,9 @@ long syscall_handler(uint32_t num, uint32_t arg1, uint32_t arg2,
 		}
 	case SYS_THREAD_CREATE:
 		if (!user_range_valid(arg1, 1) || arg2 <= USER_ADDRESS_START ||
-			arg2 > USER_ADDRESS_END || (arg2 & 0xFULL) ||
-			(arg3 & ~ECOMOS_IO_CAP_MASK) != 0 ||
-			(arg3 != 0 && sched_get_current_tid() != 1))
+		    arg2 > USER_ADDRESS_END || (arg2 & 0xFULL) ||
+		    (arg3 & ~ECOMOS_IO_CAP_MASK) != 0 ||
+		    (arg3 != 0 && sched_get_current_tid() != 1))
 			return -1;
 		return sched_create_user_thread(arg1, arg2, arg3);
 	case SYS_MM_ALLOC_PAGES:
@@ -286,7 +282,7 @@ long syscall_handler(uint32_t num, uint32_t arg1, uint32_t arg2,
 				chunk_size = sizeof(chunk);
 			for (uint32_t i = 0; i < chunk_size; i++) {
 				rng_state = rng_state * 6364136223846793005ULL +
-					1442695040888963407ULL;
+				            1442695040888963407ULL;
 				chunk[i] = (uint8_t)(rng_state >> 33);
 			}
 			if (copy_to_user(user_buf + offset, chunk, chunk_size) != 0)

@@ -1,19 +1,19 @@
 /*
-	E-comOS Kernel - Early Initialization and Debugging
-	Copyright (C) 2025,2026	 Saladin5101
+    E-comOS Kernel - Early Initialization and Debugging
+    Copyright (C) 2025,2026	 Saladin5101
 
-	This program is free software: you can redistribute it and/or modify
-	it under the terms of the GNU Affero General Public License as published
-	by the Free Software Foundation, either version 3 of the License, or
-	(at your option) any later version.
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
 
-	This program is distributed in the hope that it will be useful,
-	but WITHOUT ANY WARRANTY; without even the implied warranty of
-	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-	GNU Affero General Public License for more details.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
 
-	You should have received a copy of the GNU Affero General Public License
-	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include <kernel/debug.h>
@@ -87,9 +87,9 @@ void kernel_panic(const char* msg) {
 
 	char buf[128];
 	snprintf(buf, sizeof(buf),
-			 "RBP: 0x%016llX\nRSP: 0x%016llX\nRIP: 0x%016llX\n",
-			 (unsigned long long)rbp, (unsigned long long)rsp,
-			 (unsigned long long)rip);
+	         "RBP: 0x%016llX\nRSP: 0x%016llX\nRIP: 0x%016llX\n",
+	         (unsigned long long)rbp, (unsigned long long)rsp,
+	         (unsigned long long)rip);
 	print_str(buf, 0x4F);
 
 	/* Output to serial port for redundancy */
@@ -98,9 +98,9 @@ void kernel_panic(const char* msg) {
 	early_debug_puts(msg);
 	early_debug_puts("\n\n");
 	snprintf(buf, sizeof(buf),
-			 "RBP: 0x%016llX\nRSP: 0x%016llX\nRIP: 0x%016llX\n",
-			 (unsigned long long)rbp, (unsigned long long)rsp,
-			 (unsigned long long)rip);
+	         "RBP: 0x%016llX\nRSP: 0x%016llX\nRIP: 0x%016llX\n",
+	         (unsigned long long)rbp, (unsigned long long)rsp,
+	         (unsigned long long)rip);
 	early_debug_puts(buf);
 
 	/* Halt the system indefinitely */
@@ -134,9 +134,9 @@ void enable_sse(void) {
 
 	/* Check for SSE support using CPUID.01h */
 	__asm__ volatile("cpuid"
-					 : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx)
-					 : "a"(1)
-					 :);
+	                 : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx)
+	                 : "a"(1)
+	                 :);
 
 	early_debug_puts(log_prefix);
 	if (!(edx & (1 << 25))) {
@@ -153,22 +153,22 @@ void enable_sse(void) {
 
 	/* Enable SSE/SSE2 in CR0 */
 	__asm__ volatile(
-		"mov %%cr0, %%rax\n\t"
-		"and $0xFFFB, %%ax\n\t" /* Clear CR0.EM (bit 2) - Enable FPU/MMX/SSE */
-		"or	 $0x2,	  %%ax\n\t" /* Set	 CR0.MP (bit 1) - Monitor Coprocessor */
-		"mov %%rax, %%cr0"
-		:
-		:
-		: "rax");
+	    "mov %%cr0, %%rax\n\t"
+	    "and $0xFFFB, %%ax\n\t" /* Clear CR0.EM (bit 2) - Enable FPU/MMX/SSE */
+	    "or	 $0x2,	  %%ax\n\t" /* Set	 CR0.MP (bit 1) - Monitor Coprocessor */
+	    "mov %%rax, %%cr0"
+	    :
+	    :
+	    : "rax");
 
 	/* Enable SSE/SSE2 in CR4 (OS support for FXSAVE/FXRSTOR and exceptions) */
 	__asm__ volatile("mov %%cr4, %%rax\n\t"
-					 "or  $0x600, %%rax\n\t" /* Set CR4.OSFXSR (bit 9) and
-												CR4.OSXMMEXCPT (bit 10) */
-					 "mov %%rax, %%cr4"
-					 :
-					 :
-					 : "rax");
+	                 "or  $0x600, %%rax\n\t" /* Set CR4.OSFXSR (bit 9) and
+	                                            CR4.OSXMMEXCPT (bit 10) */
+	                 "mov %%rax, %%cr4"
+	                 :
+	                 :
+	                 : "rax");
 
 	/* Initialize the MXCSR control/status register to a clean state.
 	 * 0x1F80 = all exception masks set, rounding mode = round to nearest.
@@ -190,8 +190,8 @@ void enable_nxe(void) {
 	/* Check for NX support via CPUID extended leaf 0x80000001 */
 	uint32_t eax, ebx, ecx, edx;
 	__asm__ volatile("cpuid"
-					 : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx)
-					 : "a"(0x80000001));
+	                 : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx)
+	                 : "a"(0x80000001));
 
 	early_debug_puts(log_prefix);
 
@@ -262,6 +262,6 @@ int early_kernel_init(uint32_t multiboot_magic, uint32_t multiboot_info) {
 	 */
 
 	early_debug_puts(
-		"[INIT] Early kernel initialization completed successfully.\n");
+	    "[INIT] Early kernel initialization completed successfully.\n");
 	return 0;
 }

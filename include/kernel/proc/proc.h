@@ -23,13 +23,13 @@ typedef int32_t tid_t;
  * Process State (Internal to kernel)
  *-----------------*/
 typedef enum {
-	PROC_NEW,	   /* New, not ready */
-	PROC_READY,	   /* Ready to run */
+	PROC_NEW,      /* New, not ready */
+	PROC_READY,    /* Ready to run */
 	PROC_RUNNING,  /* Currently executing */
 	PROC_BLOCKED,  /* Blocked (waiting for resource) */
 	PROC_SLEEPING, /* Sleeping (waiting for time) */
 	PROC_ZOMBIE,   /* Zombie (waiting for parent to reap) */
-	PROC_DEAD	   /* Dead, resources can be reclaimed */
+	PROC_DEAD      /* Dead, resources can be reclaimed */
 } proc_state_t;
 
 /*------------------
@@ -38,11 +38,11 @@ typedef enum {
 typedef struct {
 	uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
 	uint64_t rdi, rsi, rbp, rbx, rdx, rcx, rax;
-	uint64_t rip;	 /* Instruction pointer */
-	uint64_t cs;	 /* Code segment selector */
+	uint64_t rip;    /* Instruction pointer */
+	uint64_t cs;     /* Code segment selector */
 	uint64_t rflags; /* Flags register */
-	uint64_t rsp;	 /* Stack pointer */
-	uint64_t ss;	 /* Stack segment selector */
+	uint64_t rsp;    /* Stack pointer */
+	uint64_t ss;     /* Stack segment selector */
 
 	/* FPU/SSE state (if needed) */
 	uint8_t fpu_state[512] __attribute__((aligned(16)));
@@ -53,14 +53,14 @@ typedef struct {
  *-----------------*/
 typedef struct {
 	uintptr_t code_start; /* Code segment physical address */
-	size_t code_size;	  /* Code segment size */
+	size_t code_size;     /* Code segment size */
 	uintptr_t stack_top;  /* Stack top address */
-	size_t stack_size;	  /* Stack size */
+	size_t stack_size;    /* Stack size */
 	uintptr_t heap_start; /* Heap start address */
 	uintptr_t heap_break; /* Current heap break */
 
 	/* Page table information */
-	uintptr_t page_dir;	   /* Page directory physical address (CR3) */
+	uintptr_t page_dir;    /* Page directory physical address (CR3) */
 	uint32_t* page_tables; /* Page table array */
 } proc_memory_t;
 
@@ -70,21 +70,21 @@ typedef struct {
  *-----------------*/
 typedef struct proc {
 	/* Basic information */
-	tid_t tid;			/* Process ID */
-	tid_t ptid;			/* Parent Process ID */
-	char name[16];		/* Process name (for debugging) */
+	tid_t tid;          /* Process ID */
+	tid_t ptid;         /* Parent Process ID */
+	char name[16];      /* Process name (for debugging) */
 	proc_state_t state; /* Current state */
 
 	/* Execution context */
-	proc_context_t ctx;		/* CPU context (for switching) */
-	proc_memory_t mem;		/* Memory mapping */
+	proc_context_t ctx;     /* CPU context (for switching) */
+	proc_memory_t mem;      /* Memory mapping */
 	uintptr_t kernel_stack; /* Kernel stack */
 
 	/* Scheduling information */
-	uint8_t priority;	 /* Priority 0-31 */
+	uint8_t priority;    /* Priority 0-31 */
 	uint64_t time_slice; /* Remaining time slice */
-	uint64_t time_used;	 /* CPU time used */
-	uint64_t wake_time;	 /* Wake time (for sleep) */
+	uint64_t time_used;  /* CPU time used */
+	uint64_t wake_time;  /* Wake time (for sleep) */
 
 	/* Resource management */
 	struct proc* parent;   /* Parent process pointer */
@@ -93,15 +93,15 @@ typedef struct proc {
 
 	/* Wait queue */
 	struct proc* wait_queue; /* Processes waiting for this one */
-	int exit_code;			 /* Exit code */
-	uint8_t signal_pending;	 /* Pending signals */
+	int exit_code;           /* Exit code */
+	uint8_t signal_pending;  /* Pending signals */
 
 	/* Statistics */
 	uint64_t create_time; /* Creation timestamp */
 	uint64_t start_time;  /* Start execution time */
 
 	/* Inter-process communication */
-	void* ipc_buffer;		/* IPC message buffer */
+	void* ipc_buffer;       /* IPC message buffer */
 	size_t ipc_buffer_size; /* Buffer size */
 
 	/* Miscellaneous flags */
@@ -110,9 +110,9 @@ typedef struct proc {
 
 /* Process flags */
 #define PROC_FLAG_KERNEL (1 << 0) /* Kernel process */
-#define PROC_FLAG_USER (1 << 1)	  /* User process */
-#define PROC_FLAG_VM (1 << 2)	  /* Has its own address space */
-#define PROC_FLAG_MMAP (1 << 3)	  /* Has memory mappings */
+#define PROC_FLAG_USER (1 << 1)   /* User process */
+#define PROC_FLAG_VM (1 << 2)     /* Has its own address space */
+#define PROC_FLAG_MMAP (1 << 3)   /* Has memory mappings */
 #define PROC_FLAG_SIGNAL (1 << 4) /* Supports signals */
 
 /*------------------
@@ -128,7 +128,7 @@ proc_t* proc_find(tid_t tid);
 
 /* Process creation and destruction */
 tid_t proc_create_kernel(void (*entry)(void), const char* name,
-						 uint8_t priority);
+	                     uint8_t priority);
 tid_t proc_create_user(uintptr_t entry, uintptr_t stack, const char* name);
 void proc_destroy(tid_t tid);
 void proc_exit(int exit_code);

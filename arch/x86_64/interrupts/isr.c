@@ -59,38 +59,38 @@ typedef struct {
  * ---------------------------------------------------------------------------
  */
 static const char* exc_names[32] = {
-	"Divide Error",					  /*  0	 #DE */
-	"Debug",						  /*  1	 #DB */
-	"Non-Maskable Interrupt",		  /*  2	 NMI */
-	"Breakpoint",					  /*  3	 #BP */
-	"Overflow",						  /*  4	 #OF */
-	"Bound Range Exceeded",			  /*  5	 #BR */
-	"Invalid Opcode",				  /*  6	 #UD */
-	"Device Not Available",			  /*  7	 #NM */
-	"Double Fault",					  /*  8	 #DF */
-	"Coprocessor Segment Overrun",	  /*  9		  */
-	"Invalid TSS",					  /* 10	 #TS */
-	"Segment Not Present",			  /* 11	 #NP */
-	"Stack-Segment Fault",			  /* 12	 #SS */
-	"General Protection Fault",		  /* 13	 #GP */
-	"Page Fault",					  /* 14	 #PF */
-	"Reserved",						  /* 15		  */
-	"x87 Floating-Point Exception",	  /* 16	 #MF */
-	"Alignment Check",				  /* 17	 #AC */
-	"Machine Check",				  /* 18	 #MC */
+	"Divide Error",                   /*  0	 #DE */
+	"Debug",                          /*  1	 #DB */
+	"Non-Maskable Interrupt",         /*  2	 NMI */
+	"Breakpoint",                     /*  3	 #BP */
+	"Overflow",                       /*  4	 #OF */
+	"Bound Range Exceeded",           /*  5	 #BR */
+	"Invalid Opcode",                 /*  6	 #UD */
+	"Device Not Available",           /*  7	 #NM */
+	"Double Fault",                   /*  8	 #DF */
+	"Coprocessor Segment Overrun",    /*  9		  */
+	"Invalid TSS",                    /* 10	 #TS */
+	"Segment Not Present",            /* 11	 #NP */
+	"Stack-Segment Fault",            /* 12	 #SS */
+	"General Protection Fault",       /* 13	 #GP */
+	"Page Fault",                     /* 14	 #PF */
+	"Reserved",                       /* 15		  */
+	"x87 Floating-Point Exception",   /* 16	 #MF */
+	"Alignment Check",                /* 17	 #AC */
+	"Machine Check",                  /* 18	 #MC */
 	"SIMD Floating-Point Exception",  /* 19	 #XM */
-	"Virtualization Exception",		  /* 20	 #VE */
-	"Control-Protection Exception",	  /* 21	 #CP */
-	"Reserved",						  /* 22		  */
-	"Reserved",						  /* 23		  */
-	"Reserved",						  /* 24		  */
-	"Reserved",						  /* 25		  */
-	"Reserved",						  /* 26		  */
-	"Reserved",						  /* 27		  */
+	"Virtualization Exception",       /* 20	 #VE */
+	"Control-Protection Exception",   /* 21	 #CP */
+	"Reserved",                       /* 22		  */
+	"Reserved",                       /* 23		  */
+	"Reserved",                       /* 24		  */
+	"Reserved",                       /* 25		  */
+	"Reserved",                       /* 26		  */
+	"Reserved",                       /* 27		  */
 	"Hypervisor Injection Exception", /* 28	 #HV */
-	"VMM Communication Exception",	  /* 29	 #VC */
-	"Security Exception",			  /* 30	 #SX */
-	"Reserved",						  /* 31		  */
+	"VMM Communication Exception",    /* 29	 #VC */
+	"Security Exception",             /* 30	 #SX */
+	"Reserved",                       /* 31		  */
 };
 
 /* ---------------------------------------------------------------------------
@@ -227,7 +227,7 @@ void isr_handler(registers_t* regs) {
 	const int from_user = (regs->cs & 0x3) == 0x3;
 	const uint32_t tid = sched_get_current_tid();
 	const char* name =
-		(regs->int_no < 32) ? exc_names[regs->int_no] : "Unknown Exception";
+	    (regs->int_no < 32) ? exc_names[regs->int_no] : "Unknown Exception";
 
 	print_str("\n[EXC] ", 0x0C);
 	print_str(name, 0x0C);
@@ -241,128 +241,128 @@ void isr_handler(registers_t* regs) {
 
 	/* ---- Verbose register dump (compile-time switch) -------------------- */
 	if (EXC_VERBOSE_DUMP) {
-	/* ---- Error Code + RFLAGS header (red) -------------------------------- */
-	print_str("Error Code: 0x", 0x0C);
-	print_hex64(regs->err_code, 0x0C);
-	print_str("	   RFLAGS: 0x", 0x0C);
-	print_hex64(regs->rflags, 0x0C);
-	print_str("\n", 0x0C);
+		/* ---- Error Code + RFLAGS header (red) -------------------------------- */
+		print_str("Error Code: 0x", 0x0C);
+		print_hex64(regs->err_code, 0x0C);
+		print_str("	   RFLAGS: 0x", 0x0C);
+		print_hex64(regs->rflags, 0x0C);
+		print_str("\n", 0x0C);
 
-	/* ---- Enhanced debug dump banner (green) ------------------------------ */
-	print_str("=== ENHANCED DEBUG DUMP ===\n", 0x0A);
+		/* ---- Enhanced debug dump banner (green) ------------------------------ */
+		print_str("=== ENHANCED DEBUG DUMP ===\n", 0x0A);
 
-	pr_reg("RIP", regs->rip, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("CS", regs->cs, 0x0A);
-	print_str("\n", 0x0A);
+		pr_reg("RIP", regs->rip, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("CS", regs->cs, 0x0A);
+		print_str("\n", 0x0A);
 
-	/* Only treat the saved RSP/SS as valid if the interrupted context
-	 * was in user mode (RPL == 3). If the interrupt originated in
-	 * kernel mode, the CPU does not push RSP/SS and those fields in
-	 * the saved structure are not valid pointers but leftover memory.
-	 */
-	int interrupted_in_user = (regs->cs & 0x3) == 0x3;
+		/* Only treat the saved RSP/SS as valid if the interrupted context
+		 * was in user mode (RPL == 3). If the interrupt originated in
+		 * kernel mode, the CPU does not push RSP/SS and those fields in
+		 * the saved structure are not valid pointers but leftover memory.
+		 */
+		int interrupted_in_user = (regs->cs & 0x3) == 0x3;
 
-	pr_reg("RSP", regs->rsp, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("SS", regs->ss, 0x0A);
-	if (!interrupted_in_user) {
-		print_str("	 (no user stack - kernel mode interrupt)", 0x0A);
-	}
-	print_str("\n", 0x0A);
+		pr_reg("RSP", regs->rsp, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("SS", regs->ss, 0x0A);
+		if (!interrupted_in_user) {
+			print_str("	 (no user stack - kernel mode interrupt)", 0x0A);
+		}
+		print_str("\n", 0x0A);
 
-	/* ---- General-purpose registers (green) ------------------------------- */
-	print_str("\nGeneral Purpose Registers:\n", 0x0A);
+		/* ---- General-purpose registers (green) ------------------------------- */
+		print_str("\nGeneral Purpose Registers:\n", 0x0A);
 
-	pr_reg("RAX", regs->rax, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("RBX", regs->rbx, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("RCX", regs->rcx, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("RDX", regs->rdx, 0x0A);
-	print_str("\n", 0x0A);
+		pr_reg("RAX", regs->rax, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("RBX", regs->rbx, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("RCX", regs->rcx, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("RDX", regs->rdx, 0x0A);
+		print_str("\n", 0x0A);
 
-	pr_reg("RSI", regs->rsi, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("RDI", regs->rdi, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("RBP", regs->rbp, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("R8 ", regs->r8, 0x0A);
-	print_str("\n", 0x0A);
+		pr_reg("RSI", regs->rsi, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("RDI", regs->rdi, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("RBP", regs->rbp, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("R8 ", regs->r8, 0x0A);
+		print_str("\n", 0x0A);
 
-	pr_reg("R9 ", regs->r9, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("R10", regs->r10, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("R11", regs->r11, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("R12", regs->r12, 0x0A);
-	print_str("\n", 0x0A);
+		pr_reg("R9 ", regs->r9, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("R10", regs->r10, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("R11", regs->r11, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("R12", regs->r12, 0x0A);
+		print_str("\n", 0x0A);
 
-	pr_reg("R13", regs->r13, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("R14", regs->r14, 0x0A);
-	print_str("	 ", 0x0A);
-	pr_reg("R15", regs->r15, 0x0A);
-	print_str("\n", 0x0A);
+		pr_reg("R13", regs->r13, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("R14", regs->r14, 0x0A);
+		print_str("	 ", 0x0A);
+		pr_reg("R15", regs->r15, 0x0A);
+		print_str("\n", 0x0A);
 
-	/* ---- Segment registers (yellow) -------------------------------------- */
-	print_str("\nSegment Registers:\n", 0x0E);
+		/* ---- Segment registers (yellow) -------------------------------------- */
+		print_str("\nSegment Registers:\n", 0x0E);
 
-	/* DS/ES/FS/GS are not in registers_t: the stub overwrites them with 0x10
-	 * before calling us.  Read the current (kernel) values live. */
-	uint64_t ds, es, fs, gs;
-	__asm__ volatile("xorq %0,%0; movw %%ds,%%ax" : "=a"(ds));
-	__asm__ volatile("xorq %0,%0; movw %%es,%%ax" : "=a"(es));
-	__asm__ volatile("xorq %0,%0; movw %%fs,%%ax" : "=a"(fs));
-	__asm__ volatile("xorq %0,%0; movw %%gs,%%ax" : "=a"(gs));
+		/* DS/ES/FS/GS are not in registers_t: the stub overwrites them with 0x10
+		 * before calling us.  Read the current (kernel) values live. */
+		uint64_t ds, es, fs, gs;
+		__asm__ volatile("xorq %0,%0; movw %%ds,%%ax" : "=a"(ds));
+		__asm__ volatile("xorq %0,%0; movw %%es,%%ax" : "=a"(es));
+		__asm__ volatile("xorq %0,%0; movw %%fs,%%ax" : "=a"(fs));
+		__asm__ volatile("xorq %0,%0; movw %%gs,%%ax" : "=a"(gs));
 
-	pr_reg("DS", ds, 0x0E);
-	print_str("	 ", 0x0E);
-	pr_reg("ES", es, 0x0E);
-	print_str("	 ", 0x0E);
-	pr_reg("FS", fs, 0x0E);
-	print_str("	 ", 0x0E);
-	pr_reg("GS", gs, 0x0E);
-	print_str("\n", 0x0E);
+		pr_reg("DS", ds, 0x0E);
+		print_str("	 ", 0x0E);
+		pr_reg("ES", es, 0x0E);
+		print_str("	 ", 0x0E);
+		pr_reg("FS", fs, 0x0E);
+		print_str("	 ", 0x0E);
+		pr_reg("GS", gs, 0x0E);
+		print_str("\n", 0x0E);
 
-	/* ---- Control registers (yellow) -------------------------------------- */
-	print_str("\nControl Registers:\n", 0x0E);
+		/* ---- Control registers (yellow) -------------------------------------- */
+		print_str("\nControl Registers:\n", 0x0E);
 
-	pr_reg("CR0", read_cr0(), 0x0E);
-	print_str("	 ", 0x0E);
-	pr_reg("CR2", read_cr2(), 0x0E);
-	print_str("\n", 0x0E);
-	pr_reg("CR3", read_cr3(), 0x0E);
-	print_str("	 ", 0x0E);
-	pr_reg("CR4", read_cr4(), 0x0E);
-	print_str("\n", 0x0E);
+		pr_reg("CR0", read_cr0(), 0x0E);
+		print_str("	 ", 0x0E);
+		pr_reg("CR2", read_cr2(), 0x0E);
+		print_str("\n", 0x0E);
+		pr_reg("CR3", read_cr3(), 0x0E);
+		print_str("	 ", 0x0E);
+		pr_reg("CR4", read_cr4(), 0x0E);
+		print_str("\n", 0x0E);
 
-	/* ---- Stack near RSP, first 8 entries (white) ------------------------- */
-	print_str("\nStack near RSP (first 8 entries):\n", 0x0F);
-	if (interrupted_in_user) {
-		/* Validate user stack pointer before dereferencing it. */
-		if (regs->rsp >= 0x70000 && regs->rsp < 0x80000) {
-			uint64_t* stack = (uint64_t*)(uintptr_t)regs->rsp;
-			for (int i = 0; i < 8; i++) {
-				print_str("	 [RSP+", 0x0F);
-				print_num64((uint64_t)(i * 8), 0x0F);
-				print_str("] 0x", 0x0F);
-				print_hex64(stack[i], 0x0F);
-				print_str("\n", 0x0F);
+		/* ---- Stack near RSP, first 8 entries (white) ------------------------- */
+		print_str("\nStack near RSP (first 8 entries):\n", 0x0F);
+		if (interrupted_in_user) {
+			/* Validate user stack pointer before dereferencing it. */
+			if (regs->rsp >= 0x70000 && regs->rsp < 0x80000) {
+				uint64_t* stack = (uint64_t*)(uintptr_t)regs->rsp;
+				for (int i = 0; i < 8; i++) {
+					print_str("	 [RSP+", 0x0F);
+					print_num64((uint64_t)(i * 8), 0x0F);
+					print_str("] 0x", 0x0F);
+					print_hex64(stack[i], 0x0F);
+					print_str("\n", 0x0F);
+				}
+			} else {
+				print_str("	 (invalid user stack pointer, skipped)\n", 0x0F);
 			}
 		} else {
-			print_str("	 (invalid user stack pointer, skipped)\n", 0x0F);
+			print_str("	 (skipped - interrupt came from kernel mode)\n", 0x0F);
 		}
-	} else {
-		print_str("	 (skipped - interrupt came from kernel mode)\n", 0x0F);
-	}
 
-	/* ---- CS decode (green) ----------------------------------------------- */
-	print_str("\n", 0x0A);
-	decode_cs(regs->cs);
+		/* ---- CS decode (green) ----------------------------------------------- */
+		print_str("\n", 0x0A);
+		decode_cs(regs->cs);
 	}
 
 	/* ---- Resumable vectors --------------------------------------------- */

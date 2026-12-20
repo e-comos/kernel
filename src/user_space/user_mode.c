@@ -68,7 +68,7 @@ uintptr_t create_user_pagetable(void) {
 /* switch_to_user_mode											   */
 /* --------------------------------------------------------------- */
 void __attribute__((noreturn)) switch_to_user_mode(uintptr_t entry_point,
-												   uintptr_t stack_pointer) {
+	                                               uintptr_t stack_pointer) {
 	uint64_t user_rip = entry_point;
 	uint64_t user_rsp = stack_pointer;
 
@@ -94,7 +94,7 @@ void __attribute__((noreturn)) switch_to_user_mode(uintptr_t entry_point,
 
 	// Call the assembly function
 	extern void asm_switch_to_user_mode(uintptr_t, uintptr_t)
-		__attribute__((noreturn));
+	    __attribute__((noreturn));
 	asm_switch_to_user_mode(user_rip, user_rsp);
 
 	__builtin_unreachable();
@@ -117,7 +117,7 @@ int load_init_service_to_user_mode(void) {
 	/* 2. Load init.bin to 0x400000 */
 	uint8_t* init_src = _binary_payload_init_bin_start;
 	uint64_t init_size = (uint64_t)(_binary_payload_init_bin_end -
-									_binary_payload_init_bin_start);
+	                                _binary_payload_init_bin_start);
 
 	if (init_size == 0 || init_size > 0x100000)
 		kernel_panic("init.bin missing or too large");
@@ -128,7 +128,7 @@ int load_init_service_to_user_mode(void) {
 		if (!pa)
 			kernel_panic("OOM: init.bin page");
 		mm_map_page((INIT_LOAD_ADDR + p * PAGE_SIZE), (uintptr_t)pa,
-					MM_FLAG_USER_RX);
+		            MM_FLAG_USER_RX);
 	}
 
 	uint8_t* init_dst = (uint8_t*)INIT_LOAD_ADDR;
@@ -142,11 +142,11 @@ int load_init_service_to_user_mode(void) {
 	/* 3. Load ebts.bin to 0x500000 */
 	uint8_t* ebts_src = _binary_payload_ebts_bin_start;
 	uint64_t ebts_size = (uint64_t)(_binary_payload_ebts_bin_end -
-									_binary_payload_ebts_bin_start);
+	                                _binary_payload_ebts_bin_start);
 
 	if (ebts_size > 0 && ebts_size <= 0x100000) {
 		uint32_t ebts_pages =
-			(uint32_t)((ebts_size + PAGE_SIZE - 1) / PAGE_SIZE);
+		    (uint32_t)((ebts_size + PAGE_SIZE - 1) / PAGE_SIZE);
 		for (uint32_t p = 0; p < ebts_pages; p++) {
 			void* pa = mm_alloc_page();
 			if (!pa)
@@ -156,7 +156,7 @@ int load_init_service_to_user_mode(void) {
 			 * deliberately left clear: the same pages are executed once
 			 * ebts_launch() switches to EBTS_LOAD_ADDR. */
 			mm_map_page((EBTS_LOAD_ADDR + p * PAGE_SIZE), (uintptr_t)pa,
-						MM_FLAG_USER | MM_FLAG_WRITE);
+			            MM_FLAG_USER | MM_FLAG_WRITE);
 		}
 		uint8_t* ebts_dst = (uint8_t*)EBTS_LOAD_ADDR;
 		for (uint64_t i = 0; i < ebts_size; i++)
@@ -168,17 +168,17 @@ int load_init_service_to_user_mode(void) {
 
 	/* 4. Give init and EBTS independent writable stacks. */
 	for (uint64_t stack_va = ECOMOS_INIT_STACK_BASE;
-		 stack_va < ECOMOS_INIT_STACK_TOP; stack_va += PAGE_SIZE) {
+	     stack_va < ECOMOS_INIT_STACK_TOP; stack_va += PAGE_SIZE) {
 		void* stack_pa = mm_alloc_page();
 		if (!stack_pa ||
-			mm_map_page(stack_va, (uintptr_t)stack_pa, MM_FLAG_USER_RW) != 0)
+		    mm_map_page(stack_va, (uintptr_t)stack_pa, MM_FLAG_USER_RW) != 0)
 			kernel_panic("Failed to map init stack");
 	}
 	for (uint64_t stack_va = ECOMOS_EBTS_STACK_BASE;
-		 stack_va < ECOMOS_EBTS_STACK_TOP; stack_va += PAGE_SIZE) {
+	     stack_va < ECOMOS_EBTS_STACK_TOP; stack_va += PAGE_SIZE) {
 		void* stack_pa = mm_alloc_page();
 		if (!stack_pa ||
-			mm_map_page(stack_va, (uintptr_t)stack_pa, MM_FLAG_USER_RW) != 0)
+		    mm_map_page(stack_va, (uintptr_t)stack_pa, MM_FLAG_USER_RW) != 0)
 			kernel_panic("Failed to map EBTS stack");
 	}
 
@@ -213,7 +213,7 @@ int load_init_service_to_user_mode(void) {
 
 	/* 6. Switch to user mode (init-service at 0x400000) */
 	print_str("Entering user mode (this is the last kernel message)...\n",
-			  0x0F);
+	          0x0F);
 	__asm__ volatile("cli");
 	switch_to_user_mode(INIT_LOAD_ADDR, INIT_STACK_TOP);
 

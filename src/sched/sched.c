@@ -43,8 +43,8 @@ static void user_thread_start(void) {
 }
 
 static int create_thread_context(void (*entry_point)(void), uint32_t stack_pages,
-								 uintptr_t user_entry, uintptr_t user_rsp,
-								 uint32_t io_capabilities) {
+	                             uintptr_t user_entry, uintptr_t user_rsp,
+	                             uint32_t io_capabilities) {
 	for (int i = 0; i < MAX_THREADS; i++) {
 		if (threads[i].id != 0)
 			continue;
@@ -225,13 +225,13 @@ int sched_create_thread(void (*entry_point)(void)) {
 }
 
 int sched_create_user_thread(uintptr_t entry_point, uintptr_t user_rsp,
-							 uint32_t io_capabilities) {
+	                         uint32_t io_capabilities) {
 	if (!entry_point || !user_rsp || (user_rsp & 0xFULL))
 		return -1;
 	if (io_capabilities & ~ECOMOS_IO_CAP_MASK)
 		return -1;
 	return create_thread_context(user_thread_start, 2, entry_point, user_rsp,
-								 io_capabilities);
+	                             io_capabilities);
 }
 
 /* ------------------------------------------------------------------ */
@@ -255,11 +255,23 @@ void sched_kill_current(void) {
 void sched_wake_blocked_senders(void) {
 	for (int i = 0; i < MAX_THREADS; i++) {
 		if (threads[i].state == THREAD_BLOCKED &&
-			threads[i].block_reason == BLOCK_REASON_IPC_SEND) {
+		    threads[i].block_reason == BLOCK_REASON_IPC_SEND) {
 			threads[i].state = THREAD_READY;
 			threads[i].block_reason = BLOCK_REASON_NONE;
 		}
 	}
+}
+
+/* Count how many threads are runnable (READY or RUNNING) */
+static int count_runnable_threads(void) {
+	int count = 0;
+	for (int i = 0; i < MAX_THREADS; i++) {
+		if (threads[i].id != 0 &&
+		    (threads[i].state == THREAD_READY || threads[i].state == THREAD_RUNNING)) {
+			count++;
+		}
+	}
+	return count;
 }
 
 void sched_yield(void) {
@@ -338,7 +350,7 @@ void sched_schedule(void) {
 void sched_account_tick(void) {
 	Thread* current = sched_get_current_thread();
 	if (current && current->state == THREAD_RUNNING &&
-		current->credit > (-2147483647 - 1))
+	    current->credit > (-2147483647 - 1))
 		current->credit--;
 }
 
@@ -393,7 +405,7 @@ int sched_free_terminated_thread(uint32_t tid) {
 	if (!thread || tid == 0)
 		return -3;
 	if ((uint32_t)(thread - threads) == current_thread ||
-		thread->state != THREAD_TERMINATED)
+	    thread->state != THREAD_TERMINATED)
 		return -16;
 
 	while (thread->ipc_count > 0) {
@@ -424,6 +436,10 @@ Thread* sched_get_thread_by_tid(uint32_t tid) {
 
 uint32_t sched_get_current_tid(void) {
 	return threads[current_thread].id;
+}
+
+int sched_count_runnable_threads(void) {
+	return count_runnable_threads();
 }
 
 Thread* sched_get_current_thread(void) {

@@ -1,9 +1,9 @@
 /*
-	E-comOS Kernel - Memory Manager Interface
-	Copyright (C) 2025,2026	 Saladin5101
+    E-comOS Kernel - Memory Manager Interface
+    Copyright (C) 2025,2026	 Saladin5101
 
-	Invariant: page_bitmap bit i == 1  ↔  physical page i is allocated.
-	Invariant: next_free_page ≤ MAX_PAGES at all times.
+    Invariant: page_bitmap bit i == 1  ↔  physical page i is allocated.
+    Invariant: next_free_page ≤ MAX_PAGES at all times.
 */
 
 #ifndef KERNEL_MM_H
@@ -41,21 +41,21 @@
  * Physical page-table bit definitions (match x86-64 hardware)
  * ------------------------------------------------------------ */
 #define MM_FLAG_PRESENT (1u << 0)  /* Page present (required) */
-#define MM_FLAG_READ (1u << 0)	   /* Same as PRESENT; kept for compatibility */
-#define MM_FLAG_WRITE (1u << 1)	   /* Writable */
-#define MM_FLAG_USER (1u << 2)	   /* User accessible */
-#define MM_FLAG_PWT (1u << 3)	   /* Write-through */
-#define MM_FLAG_PCD (1u << 4)	   /* Cache disable */
+#define MM_FLAG_READ (1u << 0)     /* Same as PRESENT; kept for compatibility */
+#define MM_FLAG_WRITE (1u << 1)    /* Writable */
+#define MM_FLAG_USER (1u << 2)     /* User accessible */
+#define MM_FLAG_PWT (1u << 3)      /* Write-through */
+#define MM_FLAG_PCD (1u << 4)      /* Cache disable */
 #define MM_FLAG_ACCESSED (1u << 5) /* Accessed (set by CPU) */
-#define MM_FLAG_DIRTY (1u << 6)	   /* Dirty (set by CPU) */
-#define MM_FLAG_PAT (1u << 7)	   /* Page attribute table */
+#define MM_FLAG_DIRTY (1u << 6)    /* Dirty (set by CPU) */
+#define MM_FLAG_PAT (1u << 7)      /* Page attribute table */
 #define MM_FLAG_GLOBAL (1u << 8)   /* Global TLB entry */
-#define MM_FLAG_NX (1ULL << 63)	   /* No-eXecute - set to disable execution */
+#define MM_FLAG_NX (1ULL << 63)    /* No-eXecute - set to disable execution */
 
 /* SECURE DATA PAGES (Execution Disabled) */
 #define MM_FLAG_KERNEL_RW (MM_FLAG_PRESENT | MM_FLAG_WRITE | MM_FLAG_NX)
 #define MM_FLAG_USER_RO (MM_FLAG_PRESENT | MM_FLAG_USER | MM_FLAG_NX)
-#define MM_FLAG_USER_RW														   \
+#define MM_FLAG_USER_RW \
 	(MM_FLAG_PRESENT | MM_FLAG_WRITE | MM_FLAG_USER | MM_FLAG_NX)
 
 /* SECURE CODE PAGES (Execution Allowed, NX=0) */
@@ -76,7 +76,7 @@ extern uint64_t pt[8][PT_ENTRIES];
 
 /* Memory allocation flags */
 #define KMALLOC_NORMAL 0x00
-#define KMALLOC_ZEROED 0x01	 /* Clear memory to zeros */
+#define KMALLOC_ZEROED 0x01  /* Clear memory to zeros */
 #define KMALLOC_ALIGNED 0x02 /* Return aligned memory (16-byte) */
 
 typedef enum {

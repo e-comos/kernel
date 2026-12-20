@@ -1,9 +1,9 @@
 /*
-	E-comOS Kernel - Boot Parameters
-	Copyright (C) 2025,2026	 Saladin5101
+    E-comOS Kernel - Boot Parameters
+    Copyright (C) 2025,2026	 Saladin5101
 
-	Precondition:  filled by the UEFI bootloader before jumping to _start.
-	Postcondition: read-only after kernel_main receives it.
+    Precondition:  filled by the UEFI bootloader before jumping to _start.
+    Postcondition: read-only after kernel_main receives it.
 */
 
 #ifndef KERNEL_BOOT_H
@@ -46,7 +46,7 @@ typedef struct {
 typedef struct {
 	u64 signature; // Magic number for validation
 	u32 version;   // Structure version
-	u32 size;	   // Size of this structure
+	u32 size;      // Size of this structure
 
 	u64 memory_map;
 	u64 memory_map_size;

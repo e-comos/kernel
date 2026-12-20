@@ -1,19 +1,19 @@
 /*
-	E-comOS Kernel - Print Utility
-	Copyright (C) 2025,2026	 Saladin5101
+    E-comOS Kernel - Print Utility
+    Copyright (C) 2025,2026	 Saladin5101
 
-	This program is free software: you can redistribute it and/or modify
-	it under the terms of the GNU Affero General Public License as published
-	by the Free Software Foundation, either version 3 of the License, or
-	(at your option) any later version.
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
 
-	This program is distributed in the hope that it will be useful,
-	but WITHOUT ANY WARRANTY; without even the implied warranty of
-	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-	GNU Affero General Public License for more details.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
 
-	You should have received a copy of the GNU Affero General Public License
-	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 /*
  * print.c - E-comOS Kernel Print Utility (Extended with paging and keyboard)
@@ -58,7 +58,7 @@ void print_char(char c, uint8_t color) {
 		cursor_x = 0;
 	} else {
 		VGA_MEMORY[cursor_y * 80 + cursor_x] =
-			((uint16_t)color << 8) | (uint8_t)c;
+		    ((uint16_t)color << 8) | (uint8_t)c;
 		cursor_x++;
 	}
 	if (cursor_x >= 80) {

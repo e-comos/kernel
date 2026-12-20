@@ -49,11 +49,11 @@ int ipc_send(thread_id target, ipc_message_t* msg) {
 
 	/* A wakeup may have been a clock tick rather than a free slot. */
 	if (t->id != target || t->state == THREAD_TERMINATED ||
-		t->ipc_count >= IPC_MAX_QUEUE_SIZE)
+	    t->ipc_count >= IPC_MAX_QUEUE_SIZE)
 		return -1;
 
 	uint32_t page_count =
-		(uint32_t)((sizeof(ipc_message_t) + PAGE_SIZE - 1) / PAGE_SIZE);
+	    (uint32_t)((sizeof(ipc_message_t) + PAGE_SIZE - 1) / PAGE_SIZE);
 	ipc_message_t* copy = mm_alloc_pages(page_count);
 	if (!copy)
 		return -1;
@@ -69,7 +69,7 @@ int ipc_send(thread_id target, ipc_message_t* msg) {
 	t->ipc_count++;
 
 	if (t->state == THREAD_BLOCKED &&
-		t->block_reason == BLOCK_REASON_IPC_WAIT) {
+	    t->block_reason == BLOCK_REASON_IPC_WAIT) {
 		t->state = THREAD_READY;
 		t->block_reason = BLOCK_REASON_NONE;
 	}
@@ -83,7 +83,16 @@ int ipc_receive(ipc_message_t* msg) {
 	if (!cur)
 		return -1;
 
+	/* If no messages and we're the last runnable thread, yield and retry */
 	while (cur->ipc_count == 0) {
+		int runnable = sched_count_runnable_threads();
+		if (runnable <= 1) {
+			/* We're the only runnable thread - can't block */
+			sched_yield();
+			continue;
+		}
+
+		/* There are other runnable threads, we can block */
 		cur->state = THREAD_BLOCKED;
 		cur->block_reason = BLOCK_REASON_IPC_WAIT;
 		sched_yield();
@@ -105,6 +114,6 @@ void ipc_message_free(ipc_message_t* msg) {
 	if (!msg)
 		return;
 	uint32_t page_count =
-		(uint32_t)((sizeof(ipc_message_t) + PAGE_SIZE - 1) / PAGE_SIZE);
+	    (uint32_t)((sizeof(ipc_message_t) + PAGE_SIZE - 1) / PAGE_SIZE);
 	mm_free_pages(msg, page_count);
 }

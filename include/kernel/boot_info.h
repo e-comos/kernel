@@ -28,8 +28,8 @@ typedef struct __attribute__((packed)) {
 #define ECOMOS_EBTS_STACK_TOP 0x628000ULL
 
 _Static_assert(sizeof(ecomos_boot_info_t) == 104,
-			   "boot info ABI size must remain stable");
+	           "boot info ABI size must remain stable");
 _Static_assert(offsetof(ecomos_boot_info_t, flags) == 96,
-			   "boot info ABI field offsets must remain stable");
+	           "boot info ABI field offsets must remain stable");
 
 #endif

@@ -1,17 +1,17 @@
 /*
-	E-comOS Kernel - A Microkernel for E-comOS
-	Copyright (C) 2025,2026	 Saladin5101
+    E-comOS Kernel - A Microkernel for E-comOS
+    Copyright (C) 2025,2026	 Saladin5101
 
-	This program is free software: you can redistribute it and/or modify
-	it under the terms of the GNU Affero General Public License as published
-	by the Free Software Foundation, either version 3 of the License, or
-	(at your option) any later version.
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
 
-	This program is distributed in the hope that it will be useful,
-	but WITHOUT ANY WARRANTY; without even the implied warranty of
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
 
-	You should have received a copy of the GNU Affero General Public License
-	along with this program.  If not, see <https://www.gnu.org/licenses/>.
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 #ifndef KERNEL_SCHED_H
 #define KERNEL_SCHED_H
@@ -61,7 +61,7 @@ typedef struct thread {
 void sched_init(void);
 int sched_create_thread(void (*entry_point)(void));
 int sched_create_user_thread(uintptr_t entry_point, uintptr_t user_rsp,
-							 uint32_t io_capabilities);
+	                         uint32_t io_capabilities);
 void sched_kill_current(void);
 void sched_wake_blocked_senders(void);
 void sched_yield(void);
@@ -73,6 +73,7 @@ int sched_stop_thread(uint32_t tid);
 int sched_continue_thread(uint32_t tid);
 int sched_free_terminated_thread(uint32_t tid);
 Thread* sched_get_thread_by_tid(uint32_t tid);
+int sched_count_runnable_threads(void);
 Thread* sched_get_current_thread(void);
 uint32_t sched_get_current_tid(void);
 

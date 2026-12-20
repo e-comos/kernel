@@ -57,7 +57,7 @@ static int mod_is(const struct multiboot_tag_module* mod, const char* name) {
 		remaining--;
 	}
 	return *name == '\0' && remaining &&
-		   (*p == '\0' || *p == ' ' || *p == '\t');
+	       (*p == '\0' || *p == ' ' || *p == '\t');
 }
 
 /*
@@ -93,23 +93,23 @@ int load_driver_from_multiboot(void* mb_info_addr) {
 	/* Tags start at offset 8 */
 	struct multiboot_tag* tag = (struct multiboot_tag*)(uintptr_t)(addr + 8);
 	struct multiboot_tag* end =
-		(struct multiboot_tag*)(uintptr_t)(addr + total_size);
+	    (struct multiboot_tag*)(uintptr_t)(addr + total_size);
 
 	print_str("Scanning Multiboot2 modules for driver...\n", 0x0F);
 
 	while ((uint8_t*)tag + sizeof(*tag) <= (uint8_t*)end && tag->type != 0) {
 		if (tag->size < sizeof(*tag) ||
-			(uint8_t*)tag + tag->size > (uint8_t*)end) {
+		    (uint8_t*)tag + tag->size > (uint8_t*)end) {
 			print_str("Error: Encountered Multiboot tag with zero size\n",
-					  0x0F);
+			          0x0F);
 			return -1;
 		}
 
 		/* Tag type 3 = Module */
 		if (tag->type == 3 &&
-			tag->size >= sizeof(struct multiboot_tag_module) + 1) {
+		    tag->size >= sizeof(struct multiboot_tag_module) + 1) {
 			struct multiboot_tag_module* mod =
-				(struct multiboot_tag_module*)tag;
+			    (struct multiboot_tag_module*)tag;
 			uint32_t pstart = mod->mod_start;
 			uint32_t pend = mod->mod_end;
 			uint32_t size = pend >= pstart ? pend - pstart : 0;

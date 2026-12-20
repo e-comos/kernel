@@ -23,17 +23,17 @@
 #include <user_space/driver_loader.h>
 /* Forward declarations */
 extern void idt_set_gate(uint8_t num, uint64_t base, uint16_t sel,
-						 uint8_t flags);
+                         uint8_t flags);
 extern void isr14(void); /* Page fault handler from isr.s */
 
 /* ------------------------------------------------------------------ */
 /* Page Fault Error Codes											   */
 /* ------------------------------------------------------------------ */
 #define PF_PRESENT (1u << 0)  /* Page is present */
-#define PF_WRITE (1u << 1)	  /* Write access */
-#define PF_USER (1u << 2)	  /* User mode */
+#define PF_WRITE (1u << 1)    /* Write access */
+#define PF_USER (1u << 2)     /* User mode */
 #define PF_RESERVED (1u << 3) /* Reserved bit set */
-#define PF_INSTR (1u << 4)	  /* Instruction fetch */
+#define PF_INSTR (1u << 4)    /* Instruction fetch */
 
 /* ------------------------------------------------------------------ */
 /* Constants														   */
@@ -46,14 +46,14 @@ extern void isr14(void); /* Page fault handler from isr.s */
 
 /* Kernel heap constants */
 #define HEAP_START_VIRT (KERNEL_BASE + 0x2000000ULL) /* High-half kernel heap */
-#define HEAP_INITIAL_PAGES 16u	   /* Initial 64KB heap */
-#define HEAP_BLOCK_SIZE 16u		   /* Minimum allocation size */
+#define HEAP_INITIAL_PAGES 16u                       /* Initial 64KB heap */
+#define HEAP_BLOCK_SIZE 16u                          /* Minimum allocation size */
 #define HEAP_ALIGNMENT 16u
 
 /* Kernel heap block header */
 typedef struct heap_block {
 	size_t size; /* Block size (excluding header) */
-	int free;	 /* 1 = free, 0 = allocated */
+	int free;    /* 1 = free, 0 = allocated */
 	struct heap_block* next;
 	struct heap_block* prev;
 } heap_block_t;
@@ -94,12 +94,12 @@ static uintptr_t heap_end = 0;
 #define NUM_PTS 8u
 
 uint64_t pml4[PML4_ENTRIES]
-	__attribute__((section(".paging"), aligned(PAGE_SIZE)));
+    __attribute__((section(".paging"), aligned(PAGE_SIZE)));
 uint64_t pdpt[PDPT_ENTRIES]
-	__attribute__((section(".paging"), aligned(PAGE_SIZE)));
+    __attribute__((section(".paging"), aligned(PAGE_SIZE)));
 uint64_t pd[PD_ENTRIES] __attribute__((section(".paging"), aligned(PAGE_SIZE)));
 uint64_t pt[NUM_PTS][PT_ENTRIES]
-	__attribute__((section(".paging"), aligned(PAGE_SIZE)));
+    __attribute__((section(".paging"), aligned(PAGE_SIZE)));
 
 /* ------------------------------------------------------------------ */
 /* Panic helper (no dependency on heap)								  */
@@ -150,9 +150,9 @@ static int heap_expand(size_t size) {
 
 			/* Map the page into kernel heap space */
 			if (mm_map_page(HEAP_START_VIRT + (heap_end - HEAP_START_VIRT) +
-								i * PAGE_SIZE,
-							(uint32_t)(uintptr_t)page,
-							MM_FLAG_KERNEL_RW) != 0) {
+			                    i * PAGE_SIZE,
+			                (uint32_t)(uintptr_t)page,
+			                MM_FLAG_KERNEL_RW) != 0) {
 				mm_free_page(page);
 				break;
 			}
@@ -165,13 +165,13 @@ static int heap_expand(size_t size) {
 		/* Map contiguous pages */
 		for (size_t i = 0; i < pages_needed; i++) {
 			if (mm_map_page(HEAP_START_VIRT + (heap_end - HEAP_START_VIRT) +
-								i * PAGE_SIZE,
-							(uint32_t)(uintptr_t)new_pages + i * PAGE_SIZE,
-							MM_FLAG_KERNEL_RW) != 0) {
+			                    i * PAGE_SIZE,
+			                (uint32_t)(uintptr_t)new_pages + i * PAGE_SIZE,
+			                MM_FLAG_KERNEL_RW) != 0) {
 				/* Cleanup on failure */
 				for (size_t j = 0; j < i; j++) {
 					mm_unmap_page(HEAP_START_VIRT +
-								  (heap_end - HEAP_START_VIRT) + j * PAGE_SIZE);
+					              (heap_end - HEAP_START_VIRT) + j * PAGE_SIZE);
 				}
 				mm_free_pages(new_pages, pages_needed);
 				return 0;
@@ -228,7 +228,7 @@ static void heap_split_block(heap_block_t* block, size_t size) {
 	}
 
 	heap_block_t* new_block =
-		(heap_block_t*)((uintptr_t)block + sizeof(heap_block_t) + size);
+	    (heap_block_t*)((uintptr_t)block + sizeof(heap_block_t) + size);
 	new_block->size = block->size - size - sizeof(heap_block_t);
 	new_block->free = 1;
 	new_block->prev = block;
@@ -248,7 +248,7 @@ static void heap_merge_blocks(void) {
 
 	while (current && current->next) {
 		uintptr_t current_end =
-			(uintptr_t)current + sizeof(heap_block_t) + current->size;
+		    (uintptr_t)current + sizeof(heap_block_t) + current->size;
 		uintptr_t next_start = (uintptr_t)current->next;
 
 		if (current_end == next_start && current->free && current->next->free) {
@@ -270,18 +270,22 @@ static void heap_merge_blocks(void) {
 /* ------------------------------------------------------------------ */
 static void build_page_tables(void) {
 	/* Clear all page tables */
-	for (uint32_t i = 0; i < PML4_ENTRIES; i++) pml4[i] = 0;
-	for (uint32_t i = 0; i < PDPT_ENTRIES; i++) pdpt[i] = 0;
-	for (uint32_t i = 0; i < PD_ENTRIES; i++) pd[i] = 0;
+	for (uint32_t i = 0; i < PML4_ENTRIES; i++)
+		pml4[i] = 0;
+	for (uint32_t i = 0; i < PDPT_ENTRIES; i++)
+		pdpt[i] = 0;
+	for (uint32_t i = 0; i < PD_ENTRIES; i++)
+		pd[i] = 0;
 	for (uint32_t i = 0; i < NUM_PTS; i++)
-		for (uint32_t j = 0; j < PT_ENTRIES; j++) pt[i][j] = 0;
+		for (uint32_t j = 0; j < PT_ENTRIES; j++)
+			pt[i][j] = 0;
 
 	/* PML4[0] maps the low addresses (user); PML4[256] is the high-half kernel mapping */
-	pml4[0]   = ((uint64_t)(uintptr_t)pdpt - KERNEL_BASE) | PTE_PRESENT | PTE_WRITABLE | PTE_USER;
-	pml4[256] = ((uint64_t)(uintptr_t)pdpt - KERNEL_BASE) | PTE_PRESENT | PTE_WRITABLE;   /* high-half no USER */
+	pml4[0] = ((uint64_t)(uintptr_t)pdpt - KERNEL_BASE) | PTE_PRESENT | PTE_WRITABLE | PTE_USER;
+	pml4[256] = ((uint64_t)(uintptr_t)pdpt - KERNEL_BASE) | PTE_PRESENT | PTE_WRITABLE; /* high-half no USER */
 
 	/* pdpt[0] -> pd (user path) */
-	pdpt[0]   = ((uint64_t)(uintptr_t)pd - KERNEL_BASE) | PTE_PRESENT | PTE_WRITABLE | PTE_USER;
+	pdpt[0] = ((uint64_t)(uintptr_t)pd - KERNEL_BASE) | PTE_PRESENT | PTE_WRITABLE | PTE_USER;
 
 	/* Map physical 0..(PHYS_BASE+PHYS_SIZE) as 2MB huge pages, low + high mirror.
 	 * Compute entries needed and add one extra 2MB page as a safety margin.
@@ -316,9 +320,9 @@ memory_status mm_init(boot_params* boot_params) {
 
 	/* Step 3: parse UEFI memory map or use fallback */
 	if (!boot_params || !boot_params->memory_map ||
-		boot_params->memory_map_size == 0 ||
-		boot_params->memory_map_descriptor_size <
-			sizeof(efi_memory_descriptor)) {
+	    boot_params->memory_map_size == 0 ||
+	    boot_params->memory_map_descriptor_size <
+	        sizeof(efi_memory_descriptor)) {
 		/* Fallback: assume the entire managed window is conventional RAM
 		 * except the kernel image pages. */
 		for (uint32_t i = 0; i < MAX_PAGES; i++)
@@ -328,7 +332,7 @@ memory_status mm_init(boot_params* boot_params) {
 		if (kern_start >= PHYS_BASE && kern_end > kern_start) {
 			uint32_t k_first = (uint32_t)((kern_start - PHYS_BASE) / PAGE_SIZE);
 			uint32_t k_last =
-				(uint32_t)((kern_end - PHYS_BASE + PAGE_SIZE - 1u) / PAGE_SIZE);
+			    (uint32_t)((kern_end - PHYS_BASE + PAGE_SIZE - 1u) / PAGE_SIZE);
 			if (k_last > MAX_PAGES)
 				k_last = MAX_PAGES;
 			for (uint32_t i = k_first; i < k_last; i++)
@@ -351,7 +355,7 @@ memory_status mm_init(boot_params* boot_params) {
 
 		for (uint64_t d = 0; d < num_descs; d++) {
 			const efi_memory_descriptor* desc =
-				(const efi_memory_descriptor*)(base + d * stride);
+			    (const efi_memory_descriptor*)(base + d * stride);
 
 			if (desc->type != EFI_CONVENTIONAL_MEMORY)
 				continue;
@@ -381,7 +385,7 @@ memory_status mm_init(boot_params* boot_params) {
 	if (kern_start >= PHYS_BASE && kern_end > kern_start) {
 		uint32_t k_first = (uint32_t)((kern_start - PHYS_BASE) / PAGE_SIZE);
 		uint32_t k_last =
-			(uint32_t)((kern_end - PHYS_BASE + PAGE_SIZE - 1u) / PAGE_SIZE);
+		    (uint32_t)((kern_end - PHYS_BASE + PAGE_SIZE - 1u) / PAGE_SIZE);
 		if (k_last > MAX_PAGES)
 			k_last = MAX_PAGES;
 		for (uint32_t i = k_first; i < k_last; i++)
@@ -429,7 +433,7 @@ find_first:
 
 		/* Map the page into kernel heap space */
 		if (mm_map_page(HEAP_START_VIRT + i * PAGE_SIZE, (uintptr_t)page,
-						MM_FLAG_KERNEL_RW) != 0) {
+		                MM_FLAG_KERNEL_RW) != 0) {
 			mm_free_page(page);
 			print_str("MM: failed to map heap page ", 0x0C);
 			print_num(i, 0x0C);
@@ -473,7 +477,7 @@ find_first:
 	/* Register page fault handler in IDT */
 	print_str("MM: Registering page fault handler...\n", 0x0A);
 	extern void idt_set_gate(uint8_t num, uint64_t base, uint16_t sel,
-							 uint8_t flags);
+	                         uint8_t flags);
 	/* Use the page fault handler from isr.c (isr14 -> isr_handler) */
 	uint64_t handler_addr = (uint64_t)(uintptr_t)isr14;
 	idt_set_gate(14, handler_addr, 0x08, 0x8E); /* Gate 14 = Page Fault */
@@ -494,7 +498,7 @@ find_first:
 		p[i] = 0;
 
 	if (mm_map_page(BOOT_INFO_ADDR, (uintptr_t)boot_info_page, MM_FLAG_USER) !=
-		0) {
+	    0) {
 		print_str("MM: Failed to map boot_info page at 0x600000\n", 0x0C);
 		return MEMORY_ERROR_NOMEM;
 	}
@@ -599,7 +603,7 @@ int mm_map_page(uint64_t vaddr, uint64_t paddr, uint64_t flags) {
 		return -1;
 	}
 	if (!((vaddr >= 0x400000 && vaddr < 0xC00000) ||
-				(vaddr >= KERNEL_BASE && vaddr <= KERNEL_BASE + KERNEL_SIZE))) {
+	      (vaddr >= KERNEL_BASE && vaddr <= KERNEL_BASE + KERNEL_SIZE))) {
 		print_str("MM: vaddr out of range\n", 0x0C);
 		return -1;
 	}
@@ -775,9 +779,9 @@ void mm_enable_paging(void) {
 	 * higher-half virtual address of the page tables.
 	 */
 	__asm__ volatile("movq %0, %%cr3"
-				 :
-				 : "r"((uintptr_t)mm_virt_to_phys(pml4))
-				 : "memory");
+	                 :
+	                 : "r"((uintptr_t)mm_virt_to_phys(pml4))
+	                 : "memory");
 
 	/* Enable PAE (should already be enabled in long mode setup) */
 	uint64_t cr4;
@@ -793,10 +797,10 @@ void mm_enable_paging(void) {
 
 	/* Invalidate TLB */
 	__asm__ volatile("movq %%cr3, %%rax\n"
-					 "movq %%rax, %%cr3"
-					 :
-					 :
-					 : "rax");
+	                 "movq %%rax, %%cr3"
+	                 :
+	                 :
+	                 : "rax");
 
 	print_str("MM: paging enabled\n", 0x0A);
 
@@ -1137,12 +1141,12 @@ static uint64_t mm_lookup_entry(uint64_t vaddr, int* is_huge) {
 		return 0;
 
 	uint64_t* pdp =
-		(uint64_t*)(uintptr_t)((pml4[pml4_idx] & ~0xFFFULL) + KERNEL_BASE);
+	    (uint64_t*)(uintptr_t)((pml4[pml4_idx] & ~0xFFFULL) + KERNEL_BASE);
 	if (!(pdp[pdp_idx] & PTE_PRESENT))
 		return 0;
 
 	uint64_t* pd =
-		(uint64_t*)(uintptr_t)((pdp[pdp_idx] & ~0xFFFULL) + KERNEL_BASE);
+	    (uint64_t*)(uintptr_t)((pdp[pdp_idx] & ~0xFFFULL) + KERNEL_BASE);
 	if (!(pd[pd_idx] & PTE_PRESENT))
 		return 0;
 
@@ -1153,7 +1157,7 @@ static uint64_t mm_lookup_entry(uint64_t vaddr, int* is_huge) {
 	}
 
 	uint64_t* tbl =
-		(uint64_t*)(uintptr_t)((pd[pd_idx] & ~0xFFFULL) + KERNEL_BASE);
+	    (uint64_t*)(uintptr_t)((pd[pd_idx] & ~0xFFFULL) + KERNEL_BASE);
 	if (!(tbl[pt_idx] & PTE_PRESENT))
 		return 0;
 
@@ -1242,7 +1246,7 @@ int handle_page_fault(uint64_t fault_addr, uint64_t error_code) {
 			int huge = 0;
 			uint64_t e = mm_lookup_entry(page_start, &huge);
 			uint64_t mapped_phys =
-				huge ? (e & ~0x1FFFFFULL) : (e & ~0xFFFULL);
+			    huge ? (e & ~0x1FFFFFULL) : (e & ~0xFFFULL);
 
 			if ((e & PTE_USER) || mapped_phys != page_start) {
 				print_str("MM: protection violation at 0x", 0x0C);
@@ -1275,9 +1279,9 @@ int handle_page_fault(uint64_t fault_addr, uint64_t error_code) {
 		extern uint8_t _binary_payload_ebts_bin_end[];
 
 		uint64_t init_size = (uint64_t)(_binary_payload_init_bin_end -
-										_binary_payload_init_bin_start);
+		                                _binary_payload_init_bin_start);
 		uint64_t ebts_size = (uint64_t)(_binary_payload_ebts_bin_end -
-										_binary_payload_ebts_bin_start);
+		                                _binary_payload_ebts_bin_start);
 
 		/* Case 1: Check if fault falls anywhere inside init.bin's memory range
 		 */
@@ -1285,7 +1289,7 @@ int handle_page_fault(uint64_t fault_addr, uint64_t error_code) {
 			uint64_t offset = page_start - 0x400000;
 			uint64_t remaining_bytes = init_size - offset;
 			uint64_t copy_size =
-				(remaining_bytes < PAGE_SIZE) ? remaining_bytes : PAGE_SIZE;
+			    (remaining_bytes < PAGE_SIZE) ? remaining_bytes : PAGE_SIZE;
 
 			for (uint64_t i = 0; i < copy_size; i++) {
 				p[i] = _binary_payload_init_bin_start[offset + i];
@@ -1294,11 +1298,11 @@ int handle_page_fault(uint64_t fault_addr, uint64_t error_code) {
 		/* Case 2: Check if fault falls anywhere inside ebts.bin's memory range
 		 */
 		else if (page_start >= 0x500000 &&
-				 page_start < (0x500000 + ebts_size)) {
+		         page_start < (0x500000 + ebts_size)) {
 			uint64_t offset = page_start - 0x500000;
 			uint64_t remaining_bytes = ebts_size - offset;
 			uint64_t copy_size =
-				(remaining_bytes < PAGE_SIZE) ? remaining_bytes : PAGE_SIZE;
+			    (remaining_bytes < PAGE_SIZE) ? remaining_bytes : PAGE_SIZE;
 
 			for (uint64_t i = 0; i < copy_size; i++) {
 				p[i] = _binary_payload_ebts_bin_start[offset + i];
@@ -1309,7 +1313,7 @@ int handle_page_fault(uint64_t fault_addr, uint64_t error_code) {
 
 		/* Map the virtual page to the physical frame */
 		if (mm_map_page(page_start, (uintptr_t)page,
-						MM_FLAG_USER | MM_FLAG_WRITE) != 0) {
+		                MM_FLAG_USER | MM_FLAG_WRITE) != 0) {
 			mm_free_page(page);
 			print_str("MM: Failed to map page fault address 0x", 0x0C);
 			print_hex64(page_start, 0x0C);

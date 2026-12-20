@@ -15,12 +15,14 @@ IndentWidth: 4
 ContinuationIndentWidth: 4
 
 # Spacing rules
-SpaceBeforeParens: ControlStatements
+SpaceBeforeParens: Custom
+SpaceBeforeParensOptions:
+  AfterFunctionDeclarationName: false
+  AfterFunctionDefinitionName: false
+  AfterControlStatements: true 
 SpaceAfterCStyleCast: false
 PointerAlignment: Left
 ReferenceAlignment: Left
-AllowSpacesInFunctionDeclaration: false
-AllowSpacesInFunctionDefinition: false
 
 # Kernel-friendly
 ColumnLimit: 0
