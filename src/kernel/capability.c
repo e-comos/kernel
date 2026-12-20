@@ -5,8 +5,8 @@
 
 #include <kernel/capability.h>
 
-int cap_grant(uint32_t target_pid, Capability cap) {
-	(void)target_pid;
+int cap_grant(uint32_t target_tid, Capability cap) {
+	(void)target_tid;
 	(void)cap;
 	/* Capability transfer between processes — requires IPC integration.
 	   Placeholder until object manager service is implemented. */

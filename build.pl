@@ -69,7 +69,6 @@ my $config = {
         '-g',                          # To debug
         '-mno-red-zone',               # Disable red zone for interrupt handlers
         '-Iinclude',                   # Include search directory
-        '-I../ECLib/include',          # Shared SLFD service and I/O capability IDs
     ],
     
     # Assembler flags for 64-bit assembly code
@@ -209,7 +208,7 @@ sub execute_command {
 sub run_command {
     my ($cmd) = @_;
     
-    my $pid = open(my $read, "$cmd 2>&1 |") or return ("Failed to execute: $!", 1);
+    my $tid = open(my $read, "$cmd 2>&1 |") or return ("Failed to execute: $!", 1);
     my $output = do { local $/; <$read> };  # Slurp all output
     close $read;
     

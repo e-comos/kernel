@@ -16,7 +16,7 @@
 */
 
 #include "../internal/gdt.h" /* Use the user's unmodified header */
-#include <eclib/io_caps.h>
+#include <kernel/io_caps.h>
 #include <stddef.h>
 #include <stdint.h>
 

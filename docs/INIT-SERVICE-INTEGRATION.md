@@ -66,7 +66,7 @@ static inline long syscall(uint32_t num,
 
 ### Registering a service with init
 
-Init's PID is always **1**.
+Init's TID is always **1**.
 
 ```c
 #define MSG_SERVICE_REGISTER 0x01
@@ -74,7 +74,7 @@ Init's PID is always **1**.
 void register_with_init(uint32_t my_service_id) {
     ipc_message_t msg = {0};
     msg.type   = MSG_SERVICE_REGISTER;
-    msg.target = 1; /* init PID */
+    msg.target = 1; /* init TID */
     /* encode service_id little-endian into data[0..3] */
     msg.data[0] = my_service_id & 0xFF;
     msg.data[1] = (my_service_id >> 8)  & 0xFF;

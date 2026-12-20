@@ -17,7 +17,7 @@
 */
 
 #include <kernel/debug.h>
-#include <eclib/io_caps.h>
+#include <kernel/io_caps.h>
 #include <kernel/ipc.h>
 #include <kernel/mm.h>
 #include <kernel/percpu.h>
@@ -31,7 +31,7 @@
 #define MAX_IRQS 16
 
 typedef struct {
-	uint32_t pid;
+	uint32_t tid;
 	uint8_t irq_number;
 	uint8_t flags;
 	uint32_t timeout_ms;
@@ -73,7 +73,7 @@ static int copy_to_user(uintptr_t user_dst, const void* kernel_src, size_t size)
 
 void syscall_irq_init(void) {
 	for (int i = 0; i < MAX_IRQ_WAITERS; i++) {
-		irq_waiters[i].pid = 0;
+		irq_waiters[i].tid = 0;
 		irq_waiters[i].is_active = 0;
 	}
 	for (int i = 0; i < MAX_IRQS; i++) {
@@ -83,22 +83,22 @@ void syscall_irq_init(void) {
 	num_waiters = 0;
 }
 
-static int find_irq_waiter(uint32_t pid, uint8_t irq_num) {
+static int find_irq_waiter(uint32_t tid, uint8_t irq_num) {
 	for (uint32_t i = 0; i < num_waiters; i++) {
-		if (irq_waiters[i].is_active && irq_waiters[i].pid == pid &&
+		if (irq_waiters[i].is_active && irq_waiters[i].tid == tid &&
 			irq_waiters[i].irq_number == irq_num)
 			return (int)i;
 	}
 	return -1;
 }
 
-static int add_irq_waiter(uint32_t pid, uint8_t irq_num, uint8_t flags,
+static int add_irq_waiter(uint32_t tid, uint8_t irq_num, uint8_t flags,
 						  uint32_t timeout_ms) {
-	if (find_irq_waiter(pid, irq_num) >= 0)
+	if (find_irq_waiter(tid, irq_num) >= 0)
 		return -2;
 	for (uint32_t i = 0; i < MAX_IRQ_WAITERS; i++) {
 		if (!irq_waiters[i].is_active) {
-			irq_waiters[i].pid = pid;
+			irq_waiters[i].tid = tid;
 			irq_waiters[i].irq_number = irq_num;
 			irq_waiters[i].flags = flags;
 			irq_waiters[i].timeout_ms = timeout_ms;
@@ -112,8 +112,8 @@ static int add_irq_waiter(uint32_t pid, uint8_t irq_num, uint8_t flags,
 	return -1;
 }
 
-static void remove_irq_waiter(uint32_t pid, uint8_t irq_num) {
-	int idx = find_irq_waiter(pid, irq_num);
+static void remove_irq_waiter(uint32_t tid, uint8_t irq_num) {
+	int idx = find_irq_waiter(tid, irq_num);
 	if (idx >= 0)
 		irq_waiters[idx].is_active = 0;
 }
@@ -130,7 +130,7 @@ void syscall_irq_notify(uint8_t irq_num) {
 		if (irq_waiters[i].irq_number != irq_num)
 			continue;
 		irq_waiters[i].is_active = 0;
-		Thread* t = sched_get_thread_by_pid(irq_waiters[i].pid);
+		Thread* t = sched_get_thread_by_tid(irq_waiters[i].tid);
 		if (t && t->state == THREAD_BLOCKED) {
 			t->state = THREAD_READY;
 			t->block_reason = BLOCK_REASON_NONE;
@@ -148,9 +148,9 @@ void syscall_irq_check_timeouts(void) {
 		uint64_t elapsed = now - irq_waiters[i].start_time;
 		if (elapsed < irq_waiters[i].timeout_ms)
 			continue;
-		uint32_t pid = irq_waiters[i].pid;
+		uint32_t tid = irq_waiters[i].tid;
 		irq_waiters[i].is_active = 0;
-		Thread* t = sched_get_thread_by_pid(pid);
+		Thread* t = sched_get_thread_by_tid(tid);
 		if (t && t->state == THREAD_BLOCKED) {
 			t->state = THREAD_READY;
 			t->block_reason = BLOCK_REASON_NONE;
@@ -165,8 +165,8 @@ static long irq_wait_syscall(uint8_t irq_num, uint8_t flags,
 					uint32_t timeout_ms) {
 	if (irq_num >= MAX_IRQS)
 		return -1;
-	uint32_t pid = sched_get_current_pid();
-	if (pid == 0)
+	uint32_t tid = sched_get_current_tid();
+	if (tid == 0)
 		return -4;
 	if (irq_occurred[irq_num]) {
 		if (flags & IRQ_WAIT_CLEAR)
@@ -175,12 +175,12 @@ static long irq_wait_syscall(uint8_t irq_num, uint8_t flags,
 	}
 	if (flags & IRQ_WAIT_NOWAIT)
 		return -2;
-	int rc = add_irq_waiter(pid, irq_num, flags, timeout_ms);
+	int rc = add_irq_waiter(tid, irq_num, flags, timeout_ms);
 	if (rc < 0)
 		return rc;
 	Thread* t = sched_get_current_thread();
 	if (!t) {
-		remove_irq_waiter(pid, irq_num);
+		remove_irq_waiter(tid, irq_num);
 		return -4;
 	}
 	t->state = THREAD_BLOCKED;
@@ -188,13 +188,13 @@ static long irq_wait_syscall(uint8_t irq_num, uint8_t flags,
 	t->block_data.irq_num = irq_num;
 	while (!irq_occurred[irq_num]) {
 		syscall_irq_check_timeouts();
-		if (find_irq_waiter(pid, irq_num) < 0)
+		if (find_irq_waiter(tid, irq_num) < 0)
 			break;
 		sched_yield();
 	}
 	if (irq_occurred[irq_num] && (flags & IRQ_WAIT_CLEAR))
 		irq_occurred[irq_num] = 0;
-	remove_irq_waiter(pid, irq_num);
+	remove_irq_waiter(tid, irq_num);
 	if (t->last_error == ERR_TIMEOUT) {
 		t->last_error = 0;
 		return -3;
@@ -227,6 +227,16 @@ long syscall_handler(uint32_t num, uint32_t arg1, uint32_t arg2,
 	case SYS_THREAD_YIELD:
 		sched_yield();
 		return 0;
+	case SYS_SET_CREDIT:
+		return sched_set_credit(arg1, (int)arg2);
+	case SYS_PCB_FREE:
+		return sched_free_terminated_thread(arg1);
+	case SYS_THREAD_ABORT:
+		return sched_abort_thread(arg1);
+	case SYS_THREAD_STOP:
+		return sched_stop_thread(arg1);
+	case SYS_THREAD_CONTINUE:
+		return sched_continue_thread(arg1);
 	case SYS_ADDRESS_MAP:
 		return mm_map_page(arg1, arg2, arg3);
 	case SYS_IRQ_WAIT:
@@ -247,7 +257,7 @@ long syscall_handler(uint32_t num, uint32_t arg1, uint32_t arg2,
 		if (!user_range_valid(arg1, 1) || arg2 <= USER_ADDRESS_START ||
 			arg2 > USER_ADDRESS_END || (arg2 & 0xFULL) ||
 			(arg3 & ~ECOMOS_IO_CAP_MASK) != 0 ||
-			(arg3 != 0 && sched_get_current_pid() != 1))
+			(arg3 != 0 && sched_get_current_tid() != 1))
 			return -1;
 		return sched_create_user_thread(arg1, arg2, arg3);
 	case SYS_MM_ALLOC_PAGES:

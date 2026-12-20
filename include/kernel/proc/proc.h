@@ -13,11 +13,11 @@
 /*------------------
  * Process Identifier
  *-----------------*/
-typedef int32_t pid_t;
-#define PID_INVALID (-1)
-#define PID_KERNEL (0) /* Kernel process ID */
-#define PID_IDLE (0)   /* Idle process */
-#define PID_INIT (1)   /* First user process */
+typedef int32_t tid_t;
+#define tid_INVALID (-1)
+#define tid_KERNEL (0) /* Kernel process ID */
+#define tid_IDLE (0)   /* Idle process */
+#define tid_INIT (1)   /* First user process */
 
 /*------------------
  * Process State (Internal to kernel)
@@ -70,8 +70,8 @@ typedef struct {
  *-----------------*/
 typedef struct proc {
 	/* Basic information */
-	pid_t pid;			/* Process ID */
-	pid_t ppid;			/* Parent Process ID */
+	tid_t tid;			/* Process ID */
+	tid_t ptid;			/* Parent Process ID */
 	char name[16];		/* Process name (for debugging) */
 	proc_state_t state; /* Current state */
 
@@ -124,13 +124,13 @@ typedef struct proc {
 void proc_table_init(void);
 proc_t* proc_alloc(void);
 void proc_free(proc_t* proc);
-proc_t* proc_find(pid_t pid);
+proc_t* proc_find(tid_t tid);
 
 /* Process creation and destruction */
-pid_t proc_create_kernel(void (*entry)(void), const char* name,
+tid_t proc_create_kernel(void (*entry)(void), const char* name,
 						 uint8_t priority);
-pid_t proc_create_user(uintptr_t entry, uintptr_t stack, const char* name);
-void proc_destroy(pid_t pid);
+tid_t proc_create_user(uintptr_t entry, uintptr_t stack, const char* name);
+void proc_destroy(tid_t tid);
 void proc_exit(int exit_code);
 
 /* Process scheduling */
@@ -146,20 +146,20 @@ void proc_switch_to(proc_t* next);
 
 /* Process state management */
 void proc_set_state(proc_t* proc, proc_state_t state);
-proc_state_t proc_get_state(pid_t pid);
-int proc_is_alive(pid_t pid);
+proc_state_t proc_get_state(tid_t tid);
+int proc_is_alive(tid_t tid);
 
 /* Current process */
 proc_t* proc_current(void);
-pid_t proc_current_pid(void);
+tid_t proc_current_tid(void);
 
 /* Process relationships */
-pid_t proc_get_parent(pid_t pid);
+tid_t proc_get_parent(tid_t tid);
 int proc_add_child(proc_t* parent, proc_t* child);
-int proc_remove_child(proc_t* parent, pid_t child_pid);
+int proc_remove_child(proc_t* parent, tid_t child_tid);
 
 /* Process waiting */
-int proc_wait(pid_t pid, int* status, int options);
+int proc_wait(tid_t tid, int* status, int options);
 void proc_notify_parent(proc_t* proc);
 
 /* Debug and information */
@@ -176,8 +176,8 @@ int proc_count(void);
 #define SYS_PROC_CREATE 1
 #define SYS_PROC_EXIT 2
 #define SYS_PROC_WAIT 3
-#define SYS_PROC_GETPID 4
-#define SYS_PROC_GETPPID 5
+#define SYS_PROC_GETtid 4
+#define SYS_PROC_GETPtid 5
 #define SYS_PROC_YIELD 6
 #define SYS_PROC_SLEEP 7
 #define SYS_PROC_FORK 8
@@ -186,12 +186,12 @@ int proc_count(void);
 /* System call handler functions (implemented in syscall.c) */
 int sys_proc_create(uintptr_t entry, uintptr_t stack, uintptr_t name);
 void sys_proc_exit(int code);
-pid_t sys_proc_wait(int* status, int options);
-pid_t sys_proc_getpid(void);
-pid_t sys_proc_getppid(void);
+tid_t sys_proc_wait(int* status, int options);
+tid_t sys_proc_gettid(void);
+tid_t sys_proc_getptid(void);
 void sys_proc_yield(void);
 int sys_proc_sleep(uint32_t ms);
-pid_t sys_proc_fork(void);
+tid_t sys_proc_fork(void);
 int sys_proc_exec(const char* path, const char** argv, const char** envp);
 
 #endif /* KERNEL_PROCESS_H */

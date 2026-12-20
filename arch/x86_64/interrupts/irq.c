@@ -16,6 +16,7 @@
 	along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+#include <kernel/sched.h>
 #include <kernel/time.h>
 #include <klibc/string.h>
 #include <stdint.h>
@@ -84,6 +85,7 @@ void irq_uninstall_handler(uint8_t irq) {
 
 static void timer_handler(void) {
 	time_tick();
+	sched_account_tick();
 }
 
 

@@ -10,7 +10,7 @@
 static Service service_table[MAX_SERVICES];
 static int service_count = 0;
 
-int service_register(service_id id, uint32_t provider_pid, const char* name) {
+int service_register(service_id id, uint32_t provider_tid, const char* name) {
 	if (service_count >= MAX_SERVICES)
 		return -1;
 	for (int i = 0; i < service_count; i++) {
@@ -18,7 +18,7 @@ int service_register(service_id id, uint32_t provider_pid, const char* name) {
 			return -2; /* already registered */
 	}
 	service_table[service_count].id = id;
-	service_table[service_count].provider_pid = provider_pid;
+	service_table[service_count].provider_tid = provider_tid;
 	service_table[service_count].capabilities = 0;
 	/* copy name */
 	int j = 0;
@@ -44,7 +44,7 @@ int service_unregister(service_id id) {
 uint32_t service_lookup(service_id id) {
 	for (int i = 0; i < service_count; i++) {
 		if (service_table[i].id == id)
-			return service_table[i].provider_pid;
+			return service_table[i].provider_tid;
 	}
 	return 0;
 }

@@ -1,7 +1,20 @@
-/*
-	User mode management
-	Handles transitions between kernel mode and user mode.
-*/
+/**
+ * E-comOS Kernel - The Kernel of E-comOS Operating System
+ * Copyright (C) 2026 Saladin5101
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as
+ * published by the Free Software Foundation, either version 3 of the
+ * License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.	 See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along this program.	If not, see <https://www.gnu.org/licenses />.
+ */
 
 #include <kernel/arch/interrupts.h>
 #include <kernel/boot.h>
@@ -19,10 +32,12 @@ extern uint64_t driver_phys_addr;
 extern uint64_t kbd_phys_addr;
 extern uint64_t ata_phys_addr;
 extern uint64_t fs_phys_addr;
+extern uint64_t syscontrol_phys_addr;
 extern uint64_t driver_size;
 extern uint64_t kbd_size;
 extern uint64_t ata_size;
 extern uint64_t fs_size;
+extern uint64_t syscontrol_size;
 
 extern uint8_t _binary_payload_init_bin_start[];
 extern uint8_t _binary_payload_init_bin_end[];
@@ -179,6 +194,8 @@ int load_init_service_to_user_mode(void) {
 	boot->ata_size = ata_size;
 	boot->fs_src = fs_phys_addr;
 	boot->fs_size = fs_size;
+	boot->syscontrol_src = syscontrol_phys_addr;
+	boot->syscontrol_size = syscontrol_size;
 	boot->flags = 0;
 	boot->reserved = 0;
 
@@ -190,6 +207,8 @@ int load_init_service_to_user_mode(void) {
 	print_hex(boot->ata_src, 0x0F);
 	print_str(" fs_src=0x", 0x0F);
 	print_hex(boot->fs_src, 0x0F);
+	print_str(" syscontrol_src=0x", 0x0F);
+	print_hex(boot->syscontrol_src, 0x0F);
 	print_str("\n", 0x0F);
 
 	/* 6. Switch to user mode (init-service at 0x400000) */

@@ -28,23 +28,28 @@ extern void sched_wake_blocked_senders(void);
 int ipc_send(thread_id target, ipc_message_t* msg) {
 	if (!msg)
 		return -1;
-	Thread* t = sched_get_thread_by_pid(target);
-	if (!t)
+	Thread* t = sched_get_thread_by_tid(target);
+	if (!t || t->state == THREAD_TERMINATED)
 		return -1;
 	/* Backpressure: block instead of dropping.  A full queue used to make
 	 * ipc_send() fail silently, which lost console output and IPC replies
 	 * whenever a process produced a short burst of messages. */
 	while (t->ipc_count >= IPC_MAX_QUEUE_SIZE) {
+		if (t->id != target || t->state == THREAD_TERMINATED)
+			return -1;
 		Thread* self = sched_get_current_thread();
 		if (!self)
 			return -1;
 		self->state = THREAD_BLOCKED;
 		self->block_reason = BLOCK_REASON_IPC_SEND;
 		sched_yield();
+		if (t->id != target || t->state == THREAD_TERMINATED)
+			return -1;
 	}
 
 	/* A wakeup may have been a clock tick rather than a free slot. */
-	if (t->ipc_count >= IPC_MAX_QUEUE_SIZE)
+	if (t->id != target || t->state == THREAD_TERMINATED ||
+		t->ipc_count >= IPC_MAX_QUEUE_SIZE)
 		return -1;
 
 	uint32_t page_count =

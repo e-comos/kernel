@@ -37,6 +37,8 @@ uint64_t ata_phys_addr = 0;
 uint64_t ata_size = 0;
 uint64_t fs_phys_addr = 0;
 uint64_t fs_size = 0;
+uint64_t syscontrol_phys_addr = 0;
+uint64_t syscontrol_size = 0;
 
 /* Does the module's command line name this role?  GRUB passes the word after
  * the path verbatim, e.g. "module2 /boot/kbd.bin kbd" -> "kbd". */
@@ -55,7 +57,7 @@ static int mod_is(const struct multiboot_tag_module* mod, const char* name) {
 		remaining--;
 	}
 	return *name == '\0' && remaining &&
-		(*p == '\0' || *p == ' ' || *p == '\t');
+		   (*p == '\0' || *p == ' ' || *p == '\t');
 }
 
 /*
@@ -95,8 +97,7 @@ int load_driver_from_multiboot(void* mb_info_addr) {
 
 	print_str("Scanning Multiboot2 modules for driver...\n", 0x0F);
 
-	while ((uint8_t*)tag + sizeof(*tag) <= (uint8_t*)end &&
-		   tag->type != 0) {
+	while ((uint8_t*)tag + sizeof(*tag) <= (uint8_t*)end && tag->type != 0) {
 		if (tag->size < sizeof(*tag) ||
 			(uint8_t*)tag + tag->size > (uint8_t*)end) {
 			print_str("Error: Encountered Multiboot tag with zero size\n",
@@ -131,6 +132,10 @@ int load_driver_from_multiboot(void* mb_info_addr) {
 					fs_phys_addr = (uint64_t)pstart;
 					fs_size = (uint64_t)size;
 					named = 1;
+				} else if (mod_is(mod, "syscontrol")) {
+					syscontrol_phys_addr = (uint64_t)pstart;
+					syscontrol_size = (uint64_t)size;
+					named = 1;
 				}
 
 				if (!named) {
@@ -146,6 +151,9 @@ int load_driver_from_multiboot(void* mb_info_addr) {
 					} else if (fs_phys_addr == 0) {
 						fs_phys_addr = pstart;
 						fs_size = size;
+					} else if (syscontrol_phys_addr == 0) {
+						syscontrol_phys_addr = pstart;
+						syscontrol_size = size;
 					}
 				}
 			}
@@ -163,6 +171,8 @@ int load_driver_from_multiboot(void* mb_info_addr) {
 	print_hex((uint32_t)ata_size, 0x0F);
 	print_str(" bytes, fs=", 0x0F);
 	print_hex((uint32_t)fs_size, 0x0F);
+	print_str(" bytes, syscontrol=", 0x0F);
+	print_hex((uint32_t)syscontrol_size, 0x0F);
 	print_str(" bytes\n", 0x0F);
 
 	if (driver_phys_addr == 0) {

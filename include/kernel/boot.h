@@ -10,7 +10,7 @@
 #define KERNEL_BOOT_H
 
 #include <kernel/internal/types.h>
-#include <eclib/boot_info.h>
+#include <kernel/boot_info.h>
 #include <stdint.h>
 /* UEFI memory types (UEFI spec 2.x Table 7-6) */
 #define EFI_RESERVED_MEMORY_TYPE 0

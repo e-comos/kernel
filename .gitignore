@@ -13,3 +13,4 @@ release/
 */*/*.iso
 */*.bin
 tools/*
+*.tar.gz

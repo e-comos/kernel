@@ -20,7 +20,7 @@
 
 /* Scheduler / panic entry points (declared here to keep this file
  * self-contained, matching the print_str declarations below). */
-uint32_t sched_get_current_pid(void);
+uint32_t sched_get_current_tid(void);
 void sched_kill_current(void);
 void kernel_panic(const char* msg);
 
@@ -225,14 +225,14 @@ void isr_handler(registers_t* regs) {
 
 	/* ---- Compact summary: always printed ------------------------------- */
 	const int from_user = (regs->cs & 0x3) == 0x3;
-	const uint32_t pid = sched_get_current_pid();
+	const uint32_t tid = sched_get_current_tid();
 	const char* name =
 		(regs->int_no < 32) ? exc_names[regs->int_no] : "Unknown Exception";
 
 	print_str("\n[EXC] ", 0x0C);
 	print_str(name, 0x0C);
-	print_str("\tpid=", 0x0C);
-	print_num64(pid, 0x0C);
+	print_str("\ttid=", 0x0C);
+	print_num64(tid, 0x0C);
 	print_str("\terr=0x", 0x0C);
 	print_hex64(regs->err_code, 0x0C);
 	print_str("\tRIP=0x", 0x0C);
@@ -379,8 +379,8 @@ void isr_handler(registers_t* regs) {
 	mp = fmt_hex64(msg, mcap, mp, regs->rip);
 	mp = fmt_str(msg, mcap, mp, " err=");
 	mp = fmt_hex64(msg, mcap, mp, regs->err_code);
-	mp = fmt_str(msg, mcap, mp, " pid=");
-	mp = fmt_dec(msg, mcap, mp, pid);
+	mp = fmt_str(msg, mcap, mp, " tid=");
+	mp = fmt_dec(msg, mcap, mp, tid);
 	mp = fmt_str(msg, mcap, mp, from_user ? " ring3" : " ring0");
 	if (mp > mcap - 1)
 		mp = mcap - 1;
@@ -388,12 +388,12 @@ void isr_handler(registers_t* regs) {
 
 	/* A user thread other than init can simply be killed: the scheduler
 	 * has somewhere else to go. */
-	if (from_user && pid != 1) {
+	if (from_user && tid != 1) {
 		sched_kill_current();
 		kernel_panic("sched_kill_current returned with no runnable thread");
 	}
 
-	/* init (pid 1) is the only user process, so losing it means there is
+	/* init (tid 1) is the only user process, so losing it means there is
 	 * nothing left to run -- that is a system-level failure, not a
 	 * recoverable one.  Kernel faults are fatal as well. */
 	kernel_panic(msg);

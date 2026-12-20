@@ -26,7 +26,7 @@ typedef struct {
 	uint32_t size;
 } Capability;
 
-int cap_grant(uint32_t target_pid, Capability cap);
+int cap_grant(uint32_t target_tid, Capability cap);
 int cap_revoke(Capability cap);
 int cap_check(Capability cap, uint32_t required_rights);
 
