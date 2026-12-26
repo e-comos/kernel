@@ -9,7 +9,7 @@ For more details: Check the [Copyright Page in our Wiki](https://github.com/E-co
 
 ## How to Contribute
 ### Submit an Issue Report
-If you found out a bug, you can submit one bug report to our bug [tracker](https://github.com/e-comos/kernel/issue), when you submit the report, you write these in your report:
+If you found out a bug, you can submit one bug report to our bug [tracker](https://github.com/e-comos/kernel/issues), when you submit the report, you write these in your report:
  - What were you doing when the problem occurred?
  - What did you expect to happen?
  - What actually happened?
